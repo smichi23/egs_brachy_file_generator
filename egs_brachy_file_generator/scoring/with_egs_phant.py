@@ -1,0 +1,12 @@
+from string import Template
+
+Template("""
+#----------------------------------------------------------------------------------------------------
+:start scoring options:
+	score energy deposition = no
+	muen file               = ${egs_folder_path}/lib/muen/brachy_xcom_1.5MeV_egsphant.muendat
+	muen for media          = ${list_of_materials}
+	dose scaling factor     = 1.0
+:stop scoring options:
+#----------------------------------------------------------------------------------------------------
+""")
