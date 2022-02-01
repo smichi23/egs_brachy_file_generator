@@ -1,6 +1,6 @@
 from string import Template
 
-Template("""
+SCORER_WITH_EGS_PHANT = Template("""
 #----------------------------------------------------------------------------------------------------
 :start scoring options:
 	score energy deposition = no
