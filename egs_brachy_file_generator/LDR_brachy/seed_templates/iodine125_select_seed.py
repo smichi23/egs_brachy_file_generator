@@ -38,8 +38,8 @@ EGS_BRACHY_SOURCE_DEF = Template("""
 #---------------------------------------------------------------------------------------------------------
 :start source definition:
     :start source:
-        library = lib_source
-        name = egs_isotropic_source
+        library = egs_isotropic_source
+        name = lib_source
         charge = 0
         include file = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/SelectSeed_130.002/boundary.shape
         :start spectrum:
