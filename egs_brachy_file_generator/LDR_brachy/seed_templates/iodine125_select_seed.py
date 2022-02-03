@@ -48,10 +48,9 @@ EGS_BRACHY_SOURCE_DEF = Template("""
         :stop spectrum:
     :stop source:
     :start transformations:       
-		include file = ${transfomation_file_path}
+	    include file = ${transfomation_file_path}
     :stop transformations:
     simulation source = lib_source
-
 :stop source definition:
 #---------------------------------------------------------------------------------------------------------
 """)
