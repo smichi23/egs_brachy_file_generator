@@ -23,8 +23,10 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
                                                     egs_brachy_folder=pah_to_egs_folder, accuracy=1)
     sources = plan.list_of_sources[0]
-    source_def, source_geo, sr_source_sequence = generate_egs_brachy_source_definition(sources, path_to_transform_file,
-                                                                                       pah_to_egs_folder, generate_sr)
+    source_def, source_geo, air_kerma_strength, sr_source_sequence = generate_egs_brachy_source_definition(sources,
+                                                                                                           path_to_transform_file,
+                                                                                                           pah_to_egs_folder,
+                                                                                                           generate_sr)
     geo_def, offsets, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan.structures, egs_phant_file_path,
                                                                                  list_of_desired_structures,
                                                                                  material_attribution_dict,
@@ -57,7 +59,9 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
     text_file.write(run_context + geo_def + source_def + scorer + physics + add)
     text_file.close()
 
-    return offsets, all_sr_sequence
+    meta_data_dict = {"image_position_offset": offsets, "air_kerma_strength":air_kerma_strength}
+
+    return meta_data_dict, all_sr_sequence
 
 
 def generate_egs_phant_file_from_structures(structures: Structures, new_file_path: str, density_dict: dict,
@@ -400,7 +404,7 @@ def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, p
     else:
         sr_source_sequence = None
 
-    return source_def, source_geo, sr_source_sequence
+    return source_def, source_geo, air_kerma_strength, sr_source_sequence
 
 
 def generate_transformation_file_for_sources(source: Sources, new_file_path: str) -> None:
