@@ -27,9 +27,10 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                                                                                            path_to_transform_file,
                                                                                                            pah_to_egs_folder,
                                                                                                            generate_sr)
-    geo_def, offsets, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan.structures, egs_phant_file_path,
-                                                                                 list_of_desired_structures,
+    geo_def, offsets, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan.structures,
                                                                                  material_attribution_dict,
+                                                                                 egs_phant_file_path,
+                                                                                 list_of_desired_structures,
                                                                                  source_geo, pah_to_egs_folder, crop,
                                                                                  generate_sr)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
