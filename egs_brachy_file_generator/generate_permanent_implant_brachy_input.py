@@ -41,11 +41,11 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                             CodeSequence_generator("30", "CUSTOM", "Number of histories"),
                                             nValue=total_particles)
         physics_package = TEXT_generator("HAS PROPERTIES",
-                                         CodeSequence_generator("29", "CUSTOM", "Physics package"),
-                                         "low_energy_default")
+                                         "low_energy_default",
+                                         CodeSequence_generator("29", "CUSTOM", "Physics package"))
         code_version = TEXT_generator("HAS PROPERTIES",
-                                      CodeSequence_generator("29", "CUSTOM", "Version"),
-                                      code_version)
+                                      code_version,
+                                      CodeSequence_generator("29", "CUSTOM", "Version"))
 
         sr_physics_sequence = CODE_generator("HAS ACQ CONTEXT",
                                              CodeSequence_generator("27", "CUSTOM", "MC transport code"),
@@ -305,8 +305,8 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
                                                                     "g/cm^3"),
                                              EGS_BRACHY_DENSITIES[material_attribution_dict[struct]])
             material_name_sequence = TEXT_generator("HAS PROPERTIES",
-                                                    CodeSequence_generator("21", "CUSTOM", "Simulation material"),
-                                                    material_attribution_dict[struct])
+                                                    material_attribution_dict[struct],
+                                                    CodeSequence_generator("21", "CUSTOM", "Simulation material"))
             organ_used_sequence = CONTAINER_generator("CONTAINS", [density_sequence, material_name_sequence],
                                                       CodeSequence_generator("22", "CUSTOM", "Organ"), "SEPERATE")
             sr_organ_list.append(organ_used_sequence)
