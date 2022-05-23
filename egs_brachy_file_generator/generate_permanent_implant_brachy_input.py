@@ -308,7 +308,7 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
                                                     material_attribution_dict[struct],
                                                     CodeSequence_generator("21", "CUSTOM", "Simulation material"))
             organ_used_sequence = CONTAINER_generator("CONTAINS", [density_sequence, material_name_sequence],
-                                                      CodeSequence_generator("22", "CUSTOM", "Organ"), "SEPERATE")
+                                                      CodeSequence_generator("22", "CUSTOM", struct), "SEPERATE")
             sr_organ_list.append(organ_used_sequence)
 
     if generate_sr:
