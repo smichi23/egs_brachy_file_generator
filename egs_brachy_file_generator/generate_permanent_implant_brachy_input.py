@@ -120,7 +120,7 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
                     struct_tensor,
                     density_tensor)
 
-    return offsetz, offsety, offsetx
+    return [offsetz, offsety, offsetx]
 
 
 def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=20, sym=False):
