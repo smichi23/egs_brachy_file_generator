@@ -60,7 +60,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
     text_file.write(run_context + geo_def + source_def + scorer + physics + add)
     text_file.close()
 
-    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": air_kerma_strength}
+    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1/air_kerma_strength}
 
     return meta_data_dict, all_sr_sequence
 
