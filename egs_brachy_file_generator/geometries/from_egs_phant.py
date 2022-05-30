@@ -41,19 +41,9 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
 	:stop geometry:
     	:start geometry:  
 		name = phantom
-		library = egs_autoenvelope
+		library = egs_genvelope
 		base geometry = grid_wrapper
-		:start inscribed geometry:
-			inscribed geometry name = unwrapped_phantom
-			:start region discovery:
-				action                           = discover
-				density of random points (cm^-3) = 1e8
-				:start shape:
-    					type = box
-    					box size = ${wrapper_x} ${wrapper_y} ${wrapper_z}
-				:stop shape:
-			:stop region discovery:
-		:stop inscribed geometry:
+        inscribed geometries = unwrapped_phantom
     :stop geometry:
     	
 ${source_geo}
