@@ -334,7 +334,7 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
 
 
 def generate_egs_brachy_scorer(list_of_structures, material_attribution_dict,
-                               path_to_egs_brachy_folder, generate_sr=True):
+                               path_to_egs_brachy_folder, generate_sr=True, defined_from="CT images"):
     media = "WATER_0.998"
     for struct in list_of_structures:
         media = media + " " + material_attribution_dict[struct]
@@ -346,7 +346,7 @@ def generate_egs_brachy_scorer(list_of_structures, material_attribution_dict,
 
         dose_grid_definition_sequence = CODE_generator("HAS CONCEPT MOD",
                                                        CodeSequence_generator("14", "CUSTOM", "Defined from"),
-                                                       CodeSequence_generator("15", "CUSTOM", "CT images"),
+                                                       CodeSequence_generator("15", "CUSTOM", defined_from),
                                                        [dose_mesurements_sequence])
 
         scorer_type = CODE_generator("HAS CONCEPT MOD", CodeSequence_generator("16", "CUSTOM", "Scorer Type"),
