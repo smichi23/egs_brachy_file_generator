@@ -1,5 +1,4 @@
 import numpy as np
-from dicom_rt_context_extractor.storage_objects.rt_dose_storage_classes import Dosimetry
 from dicom_rt_context_extractor.storage_objects.rt_plan_storage_classes import LDRBrachyPlan
 from dicom_sr_builder.content_sequence_generator import NUM_generator, CodeSequence_generator, TEXT_generator, \
     CODE_generator, CONTAINER_generator
@@ -121,12 +120,12 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
                     struct_tensor,
                     density_tensor)
 
-    wrapper_shape = [nb_x * spacing_x + expand_tg45_phantom,
-                     nb_y * spacing_y + expand_tg45_phantom,
-                     nb_x * spacing_y + expand_tg45_phantom]
+    wrapper_shape = [(nb_x * spacing_x + expand_tg45_phantom)/10,
+                     (nb_y * spacing_y + expand_tg45_phantom)/10,
+                     (nb_x * spacing_y + expand_tg45_phantom)/10]
     wrapper_rot = plan.dosimetry.patient_orientation
-    wrapper_pos = [plan.dosimetry.image_position_in_patient[0] - (nb_x * spacing_x) / 2,
-                   plan.dosimetry.image_position_in_patient[1] - (nb_y * spacing_y) / 2,
-                   plan.dosimetry.image_position_in_patient[2] - (nb_z * spacing_z) / 2]
+    wrapper_pos = [(origin_x - (nb_y * spacing_y) / 2)/10,
+                   (origin_y - (nb_y * spacing_y) / 2)/10,
+                   (origin_z - (nb_z * spacing_z) / 2)/10]
 
     return offset, wrapper_shape, wrapper_pos, wrapper_rot
