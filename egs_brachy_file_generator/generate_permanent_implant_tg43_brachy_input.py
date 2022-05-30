@@ -13,7 +13,7 @@ from egs_brachy_file_generator.run_context import EGS_BRACHY_RUN_CONTEXT
 def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particles: int,
                                               path_to_transform_file, path_to_save_input_file,
                                               pah_to_egs_folder, egs_phant_file_path, batches=2, chunk=10, add="",
-                                              expand_tg45_phantom=4, generate_sr=True, code_version=""):
+                                              expand_tg45_phantom=40, generate_sr=True, code_version=""):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
                                                     egs_brachy_folder=pah_to_egs_folder, accuracy=1)
     sources = plan.list_of_sources[0]
@@ -98,7 +98,7 @@ def generate_egs_brachy_geo_string_and_phant(plan,
 
 
 def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: str, density_dict: dict,
-                                           expand_tg45_phantom=4):
+                                           expand_tg45_phantom=40):
     image_shape = plan.dosimetry.dose_grid_shape
     offset = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
 
