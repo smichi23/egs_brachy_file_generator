@@ -13,7 +13,7 @@ EGS_BRACHY_RUN_CONTEXT = Template("""
 :stop run control:
 #----------------------------------------------------------------------------------------------------
 :start run mode:
-	run mode = normal
+	run mode = ${run_mode}
 :stop run mode:
 #----------------------------------------------------------------------------------------------------
 :start media definition:

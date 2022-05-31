@@ -29,6 +29,32 @@ EGS_BRACHY_SOURCE_GEO = Template("""
 	:stop geometry:
 """)
 
+EGS_BRACHY_SOURCE_GEO_TG43 = Template("""
+	:start geometry:
+		name         = lib_source
+		library      = egs_glib
+		include file = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/SelectSeed_130.002/SelectSeed_130.002_wrapped.geom
+	:stop geometry:
+
+	:start geometry:
+		name          = ultimate_geom
+		library       = egs_autoenvelope
+		type 	      = EGS_ASwitchedEnvelope
+		base geometry = phantom
+		:start inscribed geometry:
+			inscribed geometry name = lib_source
+			:start transformations:
+				include file = ${transfomation_file_path}
+			:stop transformations:
+			:start region discovery:
+				action                           = discover
+				density of random points (cm^-3) = 1e8
+				include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/SelectSeed_130.002/boundary.shape
+			:stop region discovery:
+		:stop inscribed geometry:
+	:stop geometry:
+""")
+
 EGS_BRACHY_SOURCE_DEF = Template("""
 #----------------------------------------------------------------------------------------------------
 :start volume correction:

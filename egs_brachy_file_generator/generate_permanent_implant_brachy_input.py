@@ -21,7 +21,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                          pah_to_egs_folder, egs_phant_file_path, batches=2, chunk=10, add="",
                                          generate_sr=True, crop=False, code_version=""):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
-                                                    egs_brachy_folder=pah_to_egs_folder, accuracy=1)
+                                                    egs_brachy_folder=pah_to_egs_folder, accuracy=1, run_mode="normal")
     sources = plan.list_of_sources[0]
     source_def, source_geo, air_kerma_strength, sr_source_sequence = generate_egs_brachy_source_definition(sources,
                                                                                                            path_to_transform_file,
@@ -60,7 +60,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
     text_file.write(run_context + geo_def + source_def + scorer + physics + add)
     text_file.close()
 
-    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1/air_kerma_strength}
+    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength}
 
     return meta_data_dict, all_sr_sequence
 
@@ -363,15 +363,21 @@ def generate_egs_brachy_scorer(list_of_structures, material_attribution_dict,
                                             list_of_materials=media), sr_scorer_sequence
 
 
-def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, path_to_egs_folder, generate_sr=True):
+def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, path_to_egs_folder, generate_sr=True,
+                                          tg43=False):
     manufacturer = source.source_manufacturer
     isotope = source.source_isotope_name
     generate_transformation_file_for_sources(source, new_file_path)
     if manufacturer == "Nucletron B.V." and isotope == "I-125":
         source_def = iodine125_select_seed.EGS_BRACHY_SOURCE_DEF.substitute(path_to_egs_folder=path_to_egs_folder,
                                                                             transfomation_file_path=new_file_path)
-        source_geo = iodine125_select_seed.EGS_BRACHY_SOURCE_GEO.substitute(path_to_egs_folder=path_to_egs_folder,
-                                                                            transfomation_file_path=new_file_path)
+        if tg43:
+            source_geo = iodine125_select_seed.EGS_BRACHY_SOURCE_GEO_TG43.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        else:
+            source_geo = iodine125_select_seed.EGS_BRACHY_SOURCE_GEO.substitute(path_to_egs_folder=path_to_egs_folder,
+                                                                                transfomation_file_path=new_file_path)
         egs_source_model = "SelectSeed_130.002_wrapped"
         air_kerma_strength = iodine125_select_seed.AIR_KERMA_STRENGTH
         air_kerma_strength_units = "Gy cm^2/history"

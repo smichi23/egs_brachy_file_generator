@@ -18,8 +18,16 @@ ${source_geo}
 :stop geometry definition:
 """)
 
+
 EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
 :start geometry definition:
+	:start geometry:
+		name          = phantom
+		library       = egs_glib
+		type          = egsphant
+	 	egsphant file = ${egs_phant_compress_path}
+		density file  = ${path_to_egs_folder}/lib/media/material.dat
+	:stop geometry:
 	:start geometry:
         	name        = grid_wrapper
         	library     = egs_box
@@ -31,25 +39,20 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
             		translation = ${wrapper_trans_x} ${wrapper_trans_y} ${wrapper_trans_z}
             		rotation = ${wrapper_rot_x} ${wrapper_rot_y} ${wrapper_rot_z}
         	:stop transformation:
-    :stop geometry:
-	:start geometry:
-		name          = unwrapped_phantom
-		library       = egs_glib
-		type          = egsphant
-	 	egsphant file = ${egs_phant_compress_path}
-		density file  = ${path_to_egs_folder}/lib/media/material.dat
 	:stop geometry:
-    	:start geometry:  
-		name = phantom
-		library = egs_genvelope
-		base geometry = grid_wrapper
-        inscribed geometries = unwrapped_phantom
-    :stop geometry:
-    	
+
 ${source_geo}
 
+    :start geometry:  
+		name = wrapped_ultimate_geom
+		library = egs_genvelope
+		base geometry = grid_wrapper
+		inscribed geometries = ultimate_geom
+	:stop geometry:
+
 	source geometries   = lib_source
-	phantom geometries  = unwrapped_phantom
-	simulation geometry = ultimate_geom
+	phantom geometries  = phantom
+	simulation geometry = wrapped_ultimate_geom
+	source envelope geometry = ultimate_geom
 :stop geometry definition:
 """)
