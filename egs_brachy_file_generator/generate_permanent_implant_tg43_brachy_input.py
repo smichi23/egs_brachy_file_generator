@@ -110,8 +110,8 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
     spacing_y = plan.dosimetry.pixel_spacing[1]
     spacing_x = plan.dosimetry.pixel_spacing[2]
     origin_x = plan.dosimetry.image_position_in_patient[0] + spacing_x / 2
-    origin_y = plan.dosimetry.image_position_in_patient[1] - spacing_y / 2
-    origin_z = plan.dosimetry.image_position_in_patient[2] + spacing_z / 2
+    origin_y = plan.dosimetry.image_position_in_patient[1] + spacing_y / 2
+    origin_z = plan.dosimetry.image_position_in_patient[2] - spacing_z / 2
 
     nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
