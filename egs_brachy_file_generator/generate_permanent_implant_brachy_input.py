@@ -334,8 +334,8 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
 
 
 def generate_egs_brachy_scorer(list_of_structures, material_attribution_dict,
-                               path_to_egs_brachy_folder, generate_sr=True, defined_from="CT images", water="WATER_0.998"):
-    media = water
+                               path_to_egs_brachy_folder, generate_sr=True, defined_from="CT images"):
+    media = "WATER_0.998"
     for struct in list_of_structures:
         media = media + " " + material_attribution_dict[struct]
 
