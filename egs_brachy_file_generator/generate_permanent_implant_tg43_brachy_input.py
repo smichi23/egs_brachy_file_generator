@@ -29,7 +29,8 @@ def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particl
                                                                                  generate_sr)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
     scorer, sr_scorer_sequence = generate_egs_brachy_scorer([], {},
-                                                            pah_to_egs_folder, generate_sr, "Clinical Dosegrid")
+                                                            pah_to_egs_folder, generate_sr, "Clinical Dosegrid",
+                                                            "WATER_1.000")
     if generate_sr:
         number_of_histories = NUM_generator("HAS PROPERTIES",
                                             CodeSequence_generator("30", "CUSTOM", "Number of histories"),
