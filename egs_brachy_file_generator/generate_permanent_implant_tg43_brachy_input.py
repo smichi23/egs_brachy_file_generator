@@ -63,16 +63,16 @@ def generate_egs_brachy_geo_string_and_phant(plan,
                                              new_file_path: str,
                                              source_geo: str, egs_folder_path, expand_tg45_phantom=4,
                                              generate_sr=True):
-    density_dict = {1: {"name_in_egs": "WATER_0.998", "structure": "body", "density": 0.998}}
+    density_dict = {1: {"name_in_egs": "WATER_1.000", "structure": "body", "density": 1.000}}
     sr_organ_list = []
     if generate_sr:
         density_sequence = NUM_generator("HAS PROPERTIES",
                                          CodeSequence_generator("20", "CUSTOM", "Density"),
                                          CodeSequence_generator("g/cm^3", "CUSTOM",
                                                                 "g/cm^3"),
-                                         0.998)
+                                         1.000)
         material_name_sequence = TEXT_generator("HAS PROPERTIES",
-                                                "WATER_0.998",
+                                                "WATER_1.000",
                                                 CodeSequence_generator("21", "CUSTOM", "Simulation material"))
         organ_used_sequence = CONTAINER_generator("CONTAINS", [density_sequence, material_name_sequence],
                                                   CodeSequence_generator("22", "CUSTOM", "Water"), "SEPERATE")
@@ -103,7 +103,7 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
     image_shape = plan.dosimetry.dose_grid_shape
     offset = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
 
-    density_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2])) * 0.998
+    density_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2])) * 1.000
     struct_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2]))
 
     spacing_z = plan.dosimetry.pixel_spacing[0]
