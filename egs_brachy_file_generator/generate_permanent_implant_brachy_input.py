@@ -277,7 +277,7 @@ def _generate_x_y_and_z_list_of_voxel_boundaries(structures: Structures, image_s
     spacing_x = structures.z_y_x_spacing[2]
     origin_x = structures.x_y_z_origin[0] + all_offsets[2] - spacing_x / 2
     origin_y = structures.x_y_z_origin[1] + all_offsets[1] - spacing_y / 2
-    origin_z = structures.x_y_z_origin[2] + all_offsets[0] + spacing_z / 2
+    origin_z = structures.x_y_z_origin[2] + all_offsets[0] - spacing_z / 2
 
     nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
