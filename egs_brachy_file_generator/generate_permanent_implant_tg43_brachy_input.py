@@ -13,7 +13,7 @@ from egs_brachy_file_generator.run_context import EGS_BRACHY_RUN_CONTEXT
 def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particles: int,
                                               path_to_transform_file, path_to_save_input_file,
                                               pah_to_egs_folder, egs_phant_file_path, batches=2, chunk=10, add="",
-                                              expand_tg45_phantom=40, generate_sr=True, code_version=""):
+                                              expand_tg45_phantom=40, generate_sr=True, code_version="", no_struct=False):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
                                                     egs_brachy_folder=pah_to_egs_folder, accuracy=1,
                                                     run_mode="superposition")
@@ -26,7 +26,7 @@ def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particl
                                                                                  egs_phant_file_path,
                                                                                  source_geo, pah_to_egs_folder,
                                                                                  expand_tg45_phantom,
-                                                                                 generate_sr)
+                                                                                 generate_sr, no_struct)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
     scorer, sr_scorer_sequence = generate_egs_brachy_scorer([], {},
                                                             pah_to_egs_folder, generate_sr, "Clinical Dosegrid")
@@ -62,7 +62,7 @@ def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particl
 def generate_egs_brachy_geo_string_and_phant(plan,
                                              new_file_path: str,
                                              source_geo: str, egs_folder_path, expand_tg45_phantom=4,
-                                             generate_sr=True):
+                                             generate_sr=True, no_struct=False):
     density_dict = {1: {"name_in_egs": "WATER_0.998", "structure": "body", "density": 0.998}}
     sr_organ_list = []
     if generate_sr:
@@ -87,7 +87,8 @@ def generate_egs_brachy_geo_string_and_phant(plan,
     offsets, wrapper_shape, wrapper_trans, wrapper_rot = generate_egs_phant_file_from_tg43_dosi(plan,
                                                                                                 new_file_path,
                                                                                                 density_dict,
-                                                                                                expand_tg45_phantom)
+                                                                                                expand_tg45_phantom,
+                                                                                                no_struct)
     input_string = from_egs_phant.EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE.substitute(
         egs_phant_compress_path=new_file_path + ".gz",
         path_to_egs_folder=egs_folder_path, wrapper_x=wrapper_shape[0], wrapper_y=wrapper_shape[1],
@@ -99,9 +100,12 @@ def generate_egs_brachy_geo_string_and_phant(plan,
 
 
 def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: str, density_dict: dict,
-                                           expand_tg45_phantom=40):
+                                           expand_tg45_phantom=40, no_struct=False):
     image_shape = plan.dosimetry.dose_grid_shape
-    offset = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
+    if no_struct:
+        offset = np.asarray(plan.dosimetry.image_position_in_patient)
+    else:
+        offset = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
 
     density_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2])) * 0.998
     struct_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2]))
