@@ -9,6 +9,7 @@ from dicom_sr_builder.content_sequence_generator import CODE_generator, \
 
 from egs_brachy_file_generator.LDR_brachy import LDR_physics
 from egs_brachy_file_generator.LDR_brachy.seed_templates import iodine125_select_seed
+from egs_brachy_file_generator.LDR_brachy.seed_templates import iodine125_i_seed
 from egs_brachy_file_generator.geometries import from_egs_phant
 from egs_brachy_file_generator.materials.materials import EGS_BRACHY_DENSITIES
 from egs_brachy_file_generator.run_context import EGS_BRACHY_RUN_CONTEXT
@@ -382,6 +383,19 @@ def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, p
         air_kerma_strength = iodine125_select_seed.AIR_KERMA_STRENGTH
         air_kerma_strength_units = "Gy cm^2/history"
 
+    if manufacturer == "Theragenics Corporation" and isotope == "I-125":
+        source_def = iodine125_i_seed.EGS_BRACHY_SOURCE_DEF.substitute(path_to_egs_folder=path_to_egs_folder,
+                                                                            transfomation_file_path=new_file_path)
+        if tg43:
+            source_geo = iodine125_i_seed.EGS_BRACHY_SOURCE_GEO_TG43.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        else:
+            source_geo = iodine125_i_seed.EGS_BRACHY_SOURCE_GEO.substitute(path_to_egs_folder=path_to_egs_folder,
+                                                                                transfomation_file_path=new_file_path)
+        egs_source_model = "I-Seed_AgX100_wrapped"
+        air_kerma_strength = iodine125_select_seed.AIR_KERMA_STRENGTH
+        air_kerma_strength_units = "Gy cm^2/history"
     else:
         raise NotImplementedError
 
