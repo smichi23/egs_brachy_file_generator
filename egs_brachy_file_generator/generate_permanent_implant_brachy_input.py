@@ -383,7 +383,7 @@ def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, p
         air_kerma_strength = iodine125_select_seed.AIR_KERMA_STRENGTH
         air_kerma_strength_units = "Gy cm^2/history"
 
-    if manufacturer == "Theragenics Corporation" and isotope == "I-125":
+    elif manufacturer == "Theragenics Corporation" and isotope == "I-125":
         source_def = iodine125_i_seed.EGS_BRACHY_SOURCE_DEF.substitute(path_to_egs_folder=path_to_egs_folder,
                                                                             transfomation_file_path=new_file_path)
         if tg43:
