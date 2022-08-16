@@ -129,7 +129,7 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
                      (nb_y * spacing_y + expand_tg45_phantom)/10,
                      (nb_z * spacing_z + expand_tg45_phantom)/10]
     wrapper_rot = [0.0, 0.0, 1]
-    wrapper_pos = [(origin_x + (nb_y * spacing_x) / 2)/10,
+    wrapper_pos = [(origin_x + (nb_x * spacing_x) / 2)/10,
                    (origin_y + (nb_y * spacing_y) / 2)/10,
                    (origin_z - (nb_z * spacing_z) / 2)/10]
 
