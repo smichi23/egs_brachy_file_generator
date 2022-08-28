@@ -454,14 +454,11 @@ def generate_transformation_file_for_sources(source: Sources, new_file_path: str
     """
     pos = source.positions / 10
     orientation = source.orientations
-    if orientation.shape[1] == 0:
-        orientation = np.zeros((pos.shape[0], pos.shape[1]))
-
     vocab_file = open(new_file_path, "w")
     for i in range(0, pos.shape[0]):
         vocab_file.write(":start transformation: \n")
         vocab_file.write(f"translation = {pos[i, 0]} {pos[i, 1]} {pos[i, 2]} \n")
-        vocab_file.write(f"rotation = {orientation[i, 0]} {orientation[i, 1]} 1 \n")
+        vocab_file.write(f"rotation = {orientation[i, 0]} {orientation[i, 1]} {orientation[i, 2]} \n")
         vocab_file.write(":stop transformation:\n\n")
 
     vocab_file.close()
