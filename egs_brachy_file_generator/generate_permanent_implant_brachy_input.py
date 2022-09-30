@@ -305,6 +305,7 @@ Tuple[
     origin_y = structures.x_y_z_origin[1] + all_offsets[1] - spacing_y / 2
     origin_z = flipped * (structures.x_y_z_origin[2] - spacing_z / 2)
 
+    nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
     y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
     if flipped == 1:
@@ -482,12 +483,9 @@ def generate_transformation_file_for_sources(source: Sources, new_file_path: str
     orientation = source.orientations
     vocab_file = open(new_file_path, "w")
     for i in range(0, pos.shape[0]):
-        rot_matrix = rotation_matrix_from_vectors(np.asarray([0, 0, -1]), np.asarray(orientation[i, :])).round(
-            decimals=5)
         vocab_file.write(":start transformation: \n")
-        vocab_file.write(
-            f"rotation = {rot_matrix[0, 0]} {rot_matrix[0, 1]} {rot_matrix[0, 2]} {rot_matrix[1, 0]} {rot_matrix[1, 1]} {rot_matrix[1, 2]} {rot_matrix[2, 0]} {rot_matrix[2, 1]} {rot_matrix[2, 2]}\n")
         vocab_file.write(f"translation = {pos[i, 0]} {pos[i, 1]} {pos[i, 2]} \n")
+        vocab_file.write(f"rotation = {orientation[i, 0]} {orientation[i, 1]} {orientation[i, 2]} \n")
         vocab_file.write(":stop transformation:\n\n")
 
     vocab_file.close()
