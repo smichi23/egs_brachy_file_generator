@@ -21,10 +21,13 @@ def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particl
     source_def, source_geo, air_kerma_strength, sr_source_sequence = generate_egs_brachy_source_definition(sources,
                                                                                                            path_to_transform_file,
                                                                                                            pah_to_egs_folder,
-                                                                                                           generate_sr, True)
+                                                                                                           generate_sr,
+                                                                                                           True)
+    source_1_pos = sources.positions[0, :]
     geo_def, offsets, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan,
                                                                                  egs_phant_file_path,
                                                                                  source_geo, pah_to_egs_folder,
+                                                                                 source_1_pos,
                                                                                  expand_tg45_phantom,
                                                                                  generate_sr, no_struct)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
@@ -61,7 +64,8 @@ def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particl
 
 def generate_egs_brachy_geo_string_and_phant(plan,
                                              new_file_path: str,
-                                             source_geo: str, egs_folder_path, expand_tg45_phantom=4,
+                                             source_geo: str, egs_folder_path, source_1_pos,
+                                             expand_tg45_phantom=4,
                                              generate_sr=True, no_struct=False):
     density_dict = {1: {"name_in_egs": "WATER_0.998", "structure": "body", "density": 0.998}}
     sr_organ_list = []
@@ -84,8 +88,9 @@ def generate_egs_brachy_geo_string_and_phant(plan,
     else:
         geo_sr_sequence = None
 
-    offsets, wrapper_shape, wrapper_trans, wrapper_rot = generate_egs_phant_file_from_tg43_dosi(plan,
+    offsets, wrapper_shape, wrapper_trans = generate_egs_phant_file_from_tg43_dosi(plan,
                                                                                                 new_file_path,
+                                                                                                source_1_pos,
                                                                                                 density_dict,
                                                                                                 expand_tg45_phantom,
                                                                                                 no_struct)
@@ -93,13 +98,12 @@ def generate_egs_brachy_geo_string_and_phant(plan,
         egs_phant_compress_path=new_file_path + ".gz",
         path_to_egs_folder=egs_folder_path, wrapper_x=wrapper_shape[0], wrapper_y=wrapper_shape[1],
         wrapper_z=wrapper_shape[2], wrapper_trans_x=wrapper_trans[0], wrapper_trans_y=wrapper_trans[1],
-        wrapper_trans_z=wrapper_trans[2], wrapper_rot_x=wrapper_rot[0], wrapper_rot_y=wrapper_rot[1],
-        wrapper_rot_z=wrapper_rot[2], source_geo=source_geo)
+        wrapper_trans_z=wrapper_trans[2], source_geo=source_geo)
 
     return input_string, offsets, geo_sr_sequence
 
-
-def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: str, density_dict: dict,
+def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: str, source_1_pos,
+                                           density_dict: dict,
                                            expand_tg45_phantom=40, no_struct=False):
     image_shape = plan.dosimetry.dose_grid_shape
     if no_struct:
@@ -109,28 +113,31 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
 
     density_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2])) * 0.998
     struct_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2]))
-
+    flipped = -1
+    if source_1_pos[2] > plan.dosimetry.image_position_in_patient[2]:
+        flipped = 1
+    nb_z, nb_y, nb_x = image_shape
     spacing_z = plan.dosimetry.pixel_spacing[0]
     spacing_y = plan.dosimetry.pixel_spacing[1]
     spacing_x = plan.dosimetry.pixel_spacing[2]
     origin_x = plan.dosimetry.image_position_in_patient[0] - spacing_x / 2
     origin_y = plan.dosimetry.image_position_in_patient[1] - spacing_y / 2
-    origin_z = plan.dosimetry.image_position_in_patient[2] + spacing_y / 2
-
-    nb_z, nb_y, nb_x = image_shape
+    origin_z = flipped * (plan.dosimetry.image_position_in_patient[2] - spacing_z / 2)
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
     y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
-    z_bounds = -(np.arange(nb_z, -1, -1) * spacing_z) + origin_z
-    _make_egs_phant(image_shape, new_file_path, density_dict, x_bounds / 10, y_bounds / 10, z_bounds / 10,
+    if flipped == 1:
+        z_bounds = (np.arange(0, nb_z + 1) * spacing_z) + origin_z
+    else:
+        z_bounds = -(np.arange(nb_z, -1, -1) * spacing_z) + origin_z
+    _make_egs_phant((nb_z, nb_y, nb_x), new_file_path, density_dict, x_bounds / 10, y_bounds / 10, z_bounds / 10,
                     struct_tensor,
                     density_tensor)
 
     wrapper_shape = [(nb_x * spacing_x + expand_tg45_phantom)/10,
                      (nb_y * spacing_y + expand_tg45_phantom)/10,
                      (nb_z * spacing_z + expand_tg45_phantom)/10]
-    wrapper_rot = [0.0, 0.0, 1]
     wrapper_pos = [(origin_x + (nb_x * spacing_x) / 2)/10,
                    (origin_y + (nb_y * spacing_y) / 2)/10,
                    (origin_z - (nb_z * spacing_z) / 2)/10]
 
-    return offset, wrapper_shape, wrapper_pos, wrapper_rot
+    return offset, wrapper_shape, wrapper_pos

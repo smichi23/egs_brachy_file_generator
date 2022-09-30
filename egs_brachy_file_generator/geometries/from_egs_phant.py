@@ -37,7 +37,6 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
         	:stop media input:
         	:start transformation: 
             		translation = ${wrapper_trans_x} ${wrapper_trans_y} ${wrapper_trans_z}
-            		rotation = ${wrapper_rot_x} ${wrapper_rot_y} ${wrapper_rot_z}
         	:stop transformation:
 	:stop geometry:
 
