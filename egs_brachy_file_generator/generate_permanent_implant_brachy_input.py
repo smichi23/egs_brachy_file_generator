@@ -403,7 +403,7 @@ def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, p
                 path_to_egs_folder=path_to_egs_folder,
                 transfomation_file_path=new_file_path)
         else:
-            source_geo = iodine125_select_seed.EGS_BRACHY_SOURCE_GEO.substitute(path_to_egs_folder=path_to_egs_folder,
+            source_geo = iodine125_select_seed.EGS_BRACHY_SOURCE_GEO_TG43.substitute(path_to_egs_folder=path_to_egs_folder,
                                                                                 transfomation_file_path=new_file_path)
         egs_source_model = "SelectSeed_130.002_wrapped"
         air_kerma_strength = iodine125_select_seed.AIR_KERMA_STRENGTH
