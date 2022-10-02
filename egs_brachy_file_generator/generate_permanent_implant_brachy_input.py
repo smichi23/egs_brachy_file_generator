@@ -302,7 +302,7 @@ Tuple[
     spacing_x = structures.z_y_x_spacing[2]
     origin_x = structures.x_y_z_origin[0] + all_offsets[2] - spacing_x / 2
     origin_y = structures.x_y_z_origin[1] + all_offsets[1] - spacing_y / 2
-    origin_z = structures.x_y_z_origin[2] + all_offsets[2] - flipped * (spacing_z / 2)
+    origin_z = structures.x_y_z_origin[2] + all_offsets[2] - flipped * (spacing_z / 2 - spacing_z)
     nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
     y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
@@ -403,7 +403,7 @@ def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, p
                 path_to_egs_folder=path_to_egs_folder,
                 transfomation_file_path=new_file_path)
         else:
-            source_geo = iodine125_select_seed.EGS_BRACHY_SOURCE_GEO_TG43.substitute(path_to_egs_folder=path_to_egs_folder,
+            source_geo = iodine125_select_seed.EGS_BRACHY_SOURCE_GEO.substitute(path_to_egs_folder=path_to_egs_folder,
                                                                                 transfomation_file_path=new_file_path)
         egs_source_model = "SelectSeed_130.002_wrapped"
         air_kerma_strength = iodine125_select_seed.AIR_KERMA_STRENGTH

@@ -12,16 +12,9 @@ EGS_BRACHY_GEO_FROM_PHANT = Template("""
 
 ${source_geo}
 
-    :start geometry:  
-		name = wrapped_ultimate_geom
-		library = egs_genvelope
-		base geometry = grid_wrapper
-		inscribed geometries = ultimate_geom
-	:stop geometry:
-
 	source geometries   = lib_source
 	phantom geometries  = phantom
-	simulation geometry = wrapped_ultimate_geom
+	simulation geometry = ultimate_geom
 	source envelope geometry = ultimate_geom
 :stop geometry definition:
 """)
