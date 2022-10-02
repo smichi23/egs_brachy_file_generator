@@ -41,7 +41,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                          pah_to_egs_folder, egs_phant_file_path, batches=2, chunk=10, add="",
                                          generate_sr=True, crop=False, code_version=""):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
-                                                    egs_brachy_folder=pah_to_egs_folder, accuracy=1, run_mode="normal")
+                                                    egs_brachy_folder=pah_to_egs_folder, accuracy=1, run_mode="superposition")
     sources = plan.list_of_sources[0]
     source_1_pos = sources.positions[0, :]
     source_def, source_geo, air_kerma_strength, sr_source_sequence = generate_egs_brachy_source_definition(sources,
