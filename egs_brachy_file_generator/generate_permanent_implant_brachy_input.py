@@ -294,7 +294,6 @@ Tuple[
 
     :return: the three list of voxel bounds in x y and z.
     """
-    nb_z, nb_y, nb_x = image_shape
     flipped = -1
     if source_1_pos[2] > structures.x_y_z_origin[2]:
         flipped = 1
@@ -303,8 +302,7 @@ Tuple[
     spacing_x = structures.z_y_x_spacing[2]
     origin_x = structures.x_y_z_origin[0] + all_offsets[2] - spacing_x / 2
     origin_y = structures.x_y_z_origin[1] + all_offsets[1] - spacing_y / 2
-    origin_z = flipped * (structures.x_y_z_origin[2] - spacing_z / 2)
-
+    origin_z = structures.x_y_z_origin[2] + all_offsets[2] - flipped * (spacing_z / 2) - 3
     nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
     y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
