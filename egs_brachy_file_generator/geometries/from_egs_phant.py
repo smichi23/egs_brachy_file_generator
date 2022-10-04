@@ -42,11 +42,19 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
 
 ${source_geo}
 
-    :start geometry:  
-		name = wrapped_ultimate_geom
-		library = egs_genvelope
+	:start geometry:
+		name          = wrapped_ultimate_geom
+		library       = egs_autoenvelope
+		type 	      = EGS_ASwitchedEnvelope
 		base geometry = grid_wrapper
-		inscribed geometries = ultimate_geom
+		:start inscribed geometry:
+			inscribed geometry name = ultimate_geom
+			:start region discovery:
+				action                           = discover
+				density of random points (cm^-3) = 1e8
+				include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/I-Seed_AgX100/boundary.shape
+			:stop region discovery:
+		:stop inscribed geometry:
 	:stop geometry:
 
 	source geometries   = lib_source
