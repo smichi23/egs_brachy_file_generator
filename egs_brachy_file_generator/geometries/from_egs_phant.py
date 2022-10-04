@@ -40,18 +40,19 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
         	:stop transformation:
 	:stop geometry:
 
-${source_geo}
-
     :start geometry:  
-		name = wrapped_ultimate_geom
+		name = wrapped_phantom
 		library = egs_genvelope
 		base geometry = grid_wrapper
-		inscribed geometries = ultimate_geom
+		inscribed geometries = phantom
 	:stop geometry:
+
+${source_geo}
+
 
 	source geometries   = lib_source
 	phantom geometries  = phantom
 	simulation geometry = wrapped_ultimate_geom
-	source envelope geometry = ultimate_geom
+	source envelope geometry = wrapped_ultimate_geom
 :stop geometry definition:
 """)

@@ -37,10 +37,10 @@ EGS_BRACHY_SOURCE_GEO_TG43 = Template("""
 	:stop geometry:
 
 	:start geometry:
-		name          = ultimate_geom
+		name          = wrapped_ultimate_geom
 		library       = egs_autoenvelope
 		type 	      = EGS_ASwitchedEnvelope
-		base geometry = phantom
+		base geometry = wrapped_phantom
 		:start inscribed geometry:
 			inscribed geometry name = lib_source
 			:start transformations:
