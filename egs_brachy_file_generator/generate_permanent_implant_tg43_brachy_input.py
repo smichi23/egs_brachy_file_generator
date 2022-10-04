@@ -124,9 +124,9 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
     spacing_z = plan.dosimetry.pixel_spacing[0]
     spacing_y = plan.dosimetry.pixel_spacing[1]
     spacing_x = plan.dosimetry.pixel_spacing[2]
-    additionnal_voxels = [int((expand_tg45_phantom/2)/spaspacing_x ),
-                          int((expand_tg45_phantom/2)/spaspacing_y ) ,
-                          int((expand_tg45_phantom/2)/spaspacing_z ) ]
+    additionnal_voxels = [int((expand_tg45_phantom/2)/spacing_x ),
+                          int((expand_tg45_phantom/2)/spacing_y ) ,
+                          int((expand_tg45_phantom/2)/spacing_z ) ]
     origin_x = plan.dosimetry.image_position_in_patient[0] - spacing_x / 2
     origin_y = plan.dosimetry.image_position_in_patient[1] - spacing_y / 2
     origin_z = plan.dosimetry.image_position_in_patient[2] - flipped * (spacing_z / 2 - 1)
