@@ -13,8 +13,7 @@ from egs_brachy_file_generator.run_context import EGS_BRACHY_RUN_CONTEXT
 def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particles: int,
                                               path_to_transform_file, path_to_save_input_file,
                                               pah_to_egs_folder, egs_phant_file_path, batches=2, chunk=10, add="",
-                                              expand_tg45_phantom=40, generate_sr=True, code_version="",
-                                              no_struct=False):
+                                              expand_tg45_phantom=40, generate_sr=True, code_version="", no_struct=False):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
                                                     egs_brachy_folder=pah_to_egs_folder, accuracy=1,
                                                     run_mode="superposition")
@@ -89,20 +88,19 @@ def generate_egs_brachy_geo_string_and_phant(plan,
     else:
         geo_sr_sequence = None
 
-    offsets, wrap_x_bounds, wrap_y_bounds, wrap_z_bounds, phant_shape = generate_egs_phant_file_from_tg43_dosi(plan,
-                                                                                   new_file_path,
-                                                                                   source_1_pos,
-                                                                                   density_dict,
-                                                                                   expand_tg45_phantom,
-                                                                                   no_struct)
+    offsets, wrapper_shape, wrapper_trans = generate_egs_phant_file_from_tg43_dosi(plan,
+                                                                                                new_file_path,
+                                                                                                source_1_pos,
+                                                                                                density_dict,
+                                                                                                expand_tg45_phantom,
+                                                                                                no_struct)
     input_string = from_egs_phant.EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE.substitute(
         egs_phant_compress_path=new_file_path + ".gz",
-        path_to_egs_folder=egs_folder_path, wrap_x_bounds=wrap_x_bounds, wrap_y_bounds=wrap_y_bounds,
-        wrap_z_bounds=wrap_z_bounds, source_geo=source_geo, phant_x=phant_shape[0], phant_y=phant_shape[1],
-        phant_z=phant_shape[2])
+        path_to_egs_folder=egs_folder_path, wrapper_x=wrapper_shape[0], wrapper_y=wrapper_shape[1],
+        wrapper_z=wrapper_shape[2], wrapper_trans_x=wrapper_trans[0], wrapper_trans_y=wrapper_trans[1],
+        wrapper_trans_z=wrapper_trans[2], source_geo=source_geo)
 
     return input_string, offsets, geo_sr_sequence
-
 
 def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: str, source_1_pos,
                                            density_dict: dict,
@@ -119,14 +117,9 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
     if source_1_pos[2] > plan.dosimetry.image_position_in_patient[2]:
         flipped = 1
     nb_z, nb_y, nb_x = image_shape
-
-
     spacing_z = plan.dosimetry.pixel_spacing[0]
     spacing_y = plan.dosimetry.pixel_spacing[1]
     spacing_x = plan.dosimetry.pixel_spacing[2]
-    additionnal_voxels = [int((expand_tg45_phantom/2)/spacing_x ),
-                          int((expand_tg45_phantom/2)/spacing_y ) ,
-                          int((expand_tg45_phantom/2)/spacing_z ) ]
     origin_x = plan.dosimetry.image_position_in_patient[0] - spacing_x / 2
     origin_y = plan.dosimetry.image_position_in_patient[1] - spacing_y / 2
     origin_z = plan.dosimetry.image_position_in_patient[2] - flipped * (spacing_z / 2 - 1)
@@ -140,25 +133,11 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
                     struct_tensor,
                     density_tensor)
 
-    wrap_x_bounds = (np.arange(-additionnal_voxels[0], nb_x + 1 + additionnal_voxels[0]) * spacing_x) + origin_x
-    wrap_y_bounds = (np.arange(-additionnal_voxels[1], nb_y + 1 + additionnal_voxels[1]) * spacing_y) + origin_y
-    if flipped == 1:
-        wrap_z_bounds = (np.arange(-additionnal_voxels[2], nb_z + 1 + additionnal_voxels[2]) * spacing_z) + origin_z
-    else:
-        wrap_z_bounds = -(np.arange(nb_z + additionnal_voxels[2], -additionnal_voxels[2] -1, -1) * spacing_z) + origin_z
-    phant_shape = [(nb_x * spacing_x + 1) / 10,
-                   (nb_y * spacing_y + 1) / 10,
-                   (nb_z * spacing_z + 1) / 10]
+    wrapper_shape = [(nb_x * spacing_x + expand_tg45_phantom)/10,
+                     (nb_y * spacing_y + expand_tg45_phantom)/10,
+                     (nb_z * spacing_z + expand_tg45_phantom)/10]
+    wrapper_pos = [(origin_x + (nb_x * spacing_x) / 2)/10,
+                   (origin_y + (nb_y * spacing_y) / 2)/10,
+                   (origin_z + flipped * (nb_z * spacing_z) / 2)/10]
 
-    x_bounds_string = ""
-    for i in range(0, len(wrap_x_bounds) ):
-        x_bounds_string += f" {wrap_x_bounds[i]/10}"
-
-    y_bounds_string = ""
-    for i in range(0, len(wrap_y_bounds) ):
-        y_bounds_string += f" {wrap_y_bounds[i]/10}"
-
-    z_bounds_string = ""
-    for i in range(0, len(wrap_z_bounds) ):
-        z_bounds_string += f" {wrap_z_bounds[i]/10}"
-    return offset, x_bounds_string, y_bounds_string, z_bounds_string, phant_shape
+    return offset, wrapper_shape, wrapper_pos
