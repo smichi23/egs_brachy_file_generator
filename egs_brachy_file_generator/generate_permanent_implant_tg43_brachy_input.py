@@ -123,10 +123,10 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
     origin_x = plan.dosimetry.image_position_in_patient[0] - spacing_x / 2
     origin_y = plan.dosimetry.image_position_in_patient[1] - spacing_y / 2
     origin_z = plan.dosimetry.image_position_in_patient[2] - flipped * (spacing_z / 2 )
-    x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
-    y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
+    x_bounds = (np.arange(-50, nb_x + 1 + 50) * spacing_x) + origin_x
+    y_bounds = (np.arange(-50, nb_y + 1 + 50) * spacing_y) + origin_y
     if flipped == 1:
-        z_bounds = (np.arange(0, nb_z + 1) * spacing_z) + origin_z
+        z_bounds = (np.arange(-50, nb_z + 1 + 50) * spacing_z) + origin_z
     else:
         z_bounds = -(np.arange(nb_z, -1, -1) * spacing_z) + origin_z
     _make_egs_phant((nb_z, nb_y, nb_x), new_file_path, density_dict, x_bounds / 10, y_bounds / 10, z_bounds / 10,
