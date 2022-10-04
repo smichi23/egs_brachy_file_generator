@@ -32,9 +32,9 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
         	name        = water_cube
         	library     = egs_ndgeometry
         	type        = EGS_XYZGeometry
-            x-planes        = ${wrap_x_bounds}
-            y-planes        = ${wrap_y_bounds}
-            z-planes        = ${wrap_x_bounds}
+            x-planes        =${wrap_x_bounds}
+            y-planes        =${wrap_y_bounds}
+            z-planes        =${wrap_x_bounds}
         	:start media input:
             		media = Pt90Ir10
         	:stop media input:

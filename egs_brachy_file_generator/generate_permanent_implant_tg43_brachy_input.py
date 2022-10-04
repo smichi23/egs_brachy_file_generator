@@ -150,4 +150,15 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
                    (nb_y * spacing_y + 1) / 10,
                    (nb_z * spacing_z + 1) / 10]
 
-    return offset, wrap_x_bounds, wrap_y_bounds, wrap_z_bounds, phant_shape
+    x_bounds_string = ""
+    for i in range(0, len(wrap_x_bounds) ):
+        x_bounds_string += f" {wrap_x_bounds[i]}"
+
+    y_bounds_string = ""
+    for i in range(0, len(wrap_y_bounds) ):
+        y_bounds_string += f" {wrap_y_bounds[i]}"
+
+    z_bounds_string = ""
+    for i in range(0, len(wrap_z_bounds) ):
+        z_bounds_string += f" {wrap_z_bounds[i]}"
+    return offset, x_bounds_string, y_bounds_string, z_bounds_string, phant_shape
