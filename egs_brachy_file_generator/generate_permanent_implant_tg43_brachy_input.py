@@ -128,7 +128,7 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
     if flipped == 1:
         z_bounds = (np.arange(-50, nb_z + 1 + 50) * spacing_z) + origin_z
     else:
-        z_bounds = -(np.arange(nb_z, -1, -1) * spacing_z) + origin_z
+        z_bounds = -(np.arange(nb_z+ 50, -50-1, -1) * spacing_z) + origin_z
     _make_egs_phant((nb_z+100, nb_y+100, nb_x+100), new_file_path, density_dict, x_bounds / 10, y_bounds / 10, z_bounds / 10,
                     struct_tensor,
                     density_tensor)
