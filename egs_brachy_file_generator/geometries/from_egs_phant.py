@@ -47,6 +47,9 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
 		type 	      = EGS_ASwitchedEnvelope
 		:start inscribed geometry:
 			inscribed geometry name = phantom
+			:start transformation: 
+            		translation = ${wrapper_trans_x} ${wrapper_trans_y} ${wrapper_trans_z}
+        	:stop transformation:
 			:start region discovery:
 				action                           = discover
 				density of random points (cm^-3) = 1e5
