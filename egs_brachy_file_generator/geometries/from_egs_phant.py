@@ -49,7 +49,7 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
 			inscribed geometry name = phantom
 			:start region discovery:
 				action                           = discover
-				density of random points (cm^-3) = 1e8
+				density of random points (cm^-3) = 1e5
 				:start shape:
                     type = box
                     box size = ${phant_x} ${phant_y} ${phant_z}
