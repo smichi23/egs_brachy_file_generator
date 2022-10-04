@@ -152,13 +152,13 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
 
     x_bounds_string = ""
     for i in range(0, len(wrap_x_bounds) ):
-        x_bounds_string += f" {wrap_x_bounds[i]}"
+        x_bounds_string += f" {wrap_x_bounds[i]/10}"
 
     y_bounds_string = ""
     for i in range(0, len(wrap_y_bounds) ):
-        y_bounds_string += f" {wrap_y_bounds[i]}"
+        y_bounds_string += f" {wrap_y_bounds[i]/10}"
 
     z_bounds_string = ""
     for i in range(0, len(wrap_z_bounds) ):
-        z_bounds_string += f" {wrap_z_bounds[i]}"
+        z_bounds_string += f" {wrap_z_bounds[i]/10}"
     return offset, x_bounds_string, y_bounds_string, z_bounds_string, phant_shape
