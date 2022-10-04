@@ -62,7 +62,7 @@ ${source_geo}
 
 	source geometries   = lib_source
 	phantom geometries  = phantom
-	simulation geometry = water_cube
+	simulation geometry = ultimate_geom
 	source envelope geometry = ultimate_geom
 :stop geometry definition:
 """)
