@@ -48,7 +48,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                                                                                            path_to_transform_file,
                                                                                                            pah_to_egs_folder,
                                                                                                            generate_sr)
-    geo_def, offsets, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan.structures,
+    geo_def, offsets, flipped, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan.structures,
                                                                                  material_attribution_dict,
                                                                                  egs_phant_file_path,
                                                                                  source_1_pos,
@@ -82,7 +82,8 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
     text_file.write(run_context + geo_def + source_def + scorer + physics + add)
     text_file.close()
 
-    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength}
+
+    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength, "flipped": flipped}
 
     return meta_data_dict, all_sr_sequence
 
@@ -144,7 +145,7 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
     if source_1_pos[2] > structures.x_y_z_origin[2]:
         flipped = 1
 
-    return [flipped * offsetz, offsety, offsetx]
+    return [offsetx, offsety, flipped * offsetz], flipped == -1
 
 
 def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=30, sym=False):
@@ -303,9 +304,9 @@ Tuple[
     spacing_z = structures.z_y_x_spacing[0]
     spacing_y = structures.z_y_x_spacing[1]
     spacing_x = structures.z_y_x_spacing[2]
-    origin_x = structures.x_y_z_origin[0] + all_offsets[2] - spacing_x / 2
+    origin_x = structures.x_y_z_origin[0] + all_offsets[0] - spacing_x / 2
     origin_y = structures.x_y_z_origin[1] + all_offsets[1] - spacing_y / 2
-    origin_z = structures.x_y_z_origin[2] - flipped * (spacing_z / 2 - all_offsets[0])
+    origin_z = structures.x_y_z_origin[2] - flipped * (spacing_z / 2 - all_offsets[2])
     nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
     y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
@@ -356,11 +357,11 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
     else:
         geo_sr_sequence = None
 
-    offsets = generate_egs_phant_file_from_structures(structures, new_file_path, source_1_pos, density_dict, crop=crop)
+    offsets, flipped = generate_egs_phant_file_from_structures(structures, new_file_path, source_1_pos, density_dict, crop=crop)
 
     return from_egs_phant.EGS_BRACHY_GEO_FROM_PHANT.substitute(egs_phant_compress_path=new_file_path + ".gz",
                                                                path_to_egs_folder=egs_folder_path,
-                                                               source_geo=source_geo), offsets, geo_sr_sequence
+                                                               source_geo=source_geo), offsets, flipped, geo_sr_sequence
 
 
 def generate_egs_brachy_scorer(list_of_structures, material_attribution_dict,
