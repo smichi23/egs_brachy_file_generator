@@ -140,8 +140,11 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
     _make_egs_phant(image_shape, new_file_path, density_dict, x_bounds / 10, y_bounds / 10, z_bounds / 10,
                     struct_tensor,
                     density_tensor)
+    flipped = -1
+    if source_1_pos[2] > structures.x_y_z_origin[2]:
+        flipped = 1
 
-    return [-offsetz, -offsety, -offsetx]
+    return [flipped * offsetz, offsety, offsetx]
 
 
 def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=30, sym=False):
@@ -190,9 +193,9 @@ def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_
         j_max = max_y - image_shape[1]
         k_max = max_x - image_shape[2]
 
-    offset_z = -(i_min - 1) * spacing_z
-    offset_y = (j_min - 1) * spacing_y
-    offset_x = (k_min - 1) * spacing_x
+    offset_z = i_min * spacing_z
+    offset_y = j_min * spacing_y
+    offset_x = k_min * spacing_x
 
     cropped_masks = {}
     for mask_name in list_of_mask_names:
@@ -302,7 +305,7 @@ Tuple[
     spacing_x = structures.z_y_x_spacing[2]
     origin_x = structures.x_y_z_origin[0] + all_offsets[2] - spacing_x / 2
     origin_y = structures.x_y_z_origin[1] + all_offsets[1] - spacing_y / 2
-    origin_z = structures.x_y_z_origin[2] + all_offsets[2] - flipped * (spacing_z / 2)
+    origin_z = structures.x_y_z_origin[2] - flipped * (spacing_z / 2 - all_offsets[0])
     nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
     y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
