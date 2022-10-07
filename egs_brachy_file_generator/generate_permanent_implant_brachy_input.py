@@ -144,7 +144,7 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
     return [-offsetz, -offsety, -offsetx]
 
 
-def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=20, sym=False):
+def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=30, sym=False):
     _, mask_dict = structures.get_3d_image_with_all_masks()
 
     image_shape = structures.image_shape
@@ -302,7 +302,7 @@ Tuple[
     spacing_x = structures.z_y_x_spacing[2]
     origin_x = structures.x_y_z_origin[0] + all_offsets[2] - spacing_x / 2
     origin_y = structures.x_y_z_origin[1] + all_offsets[1] - spacing_y / 2
-    origin_z = structures.x_y_z_origin[2] + all_offsets[2] - flipped * (spacing_z / 2 - spacing_z)
+    origin_z = structures.x_y_z_origin[2] + all_offsets[2] - flipped * (spacing_z / 2)
     nb_z, nb_y, nb_x = image_shape
     x_bounds = (np.arange(0, nb_x + 1) * spacing_x) + origin_x
     y_bounds = (np.arange(0, nb_y + 1) * spacing_y) + origin_y
