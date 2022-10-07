@@ -137,7 +137,7 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
             current_index)
 
     x_bounds, y_bounds, z_bounds = _generate_x_y_and_z_list_of_voxel_boundaries(structures, image_shape, source_1_pos,
-                                                                                [offsetz, offsety, offsetx])
+                                                                                [offsetx, offsety, offsetz])
     _make_egs_phant(image_shape, new_file_path, density_dict, x_bounds / 10, y_bounds / 10, z_bounds / 10,
                     struct_tensor,
                     density_tensor)
