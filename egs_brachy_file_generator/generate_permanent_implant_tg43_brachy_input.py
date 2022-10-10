@@ -111,8 +111,8 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
     else:
         offset = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
 
-    density_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2] +100)) * 0.998
-    struct_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2]+100))
+    density_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2])) * 0.998
+    struct_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2]))
     flipped = -1
     if source_1_pos[2] > plan.dosimetry.image_position_in_patient[2]:
         flipped = 1
