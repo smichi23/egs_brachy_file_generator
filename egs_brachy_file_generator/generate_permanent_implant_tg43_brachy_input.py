@@ -67,7 +67,7 @@ def generate_egs_brachy_geo_string_and_phant(plan,
                                              source_geo: str, egs_folder_path, source_1_pos,
                                              expand_tg45_phantom=4,
                                              generate_sr=True, no_struct=False):
-    density_dict = {1: {"name_in_egs": "WATER_0.998", "structure": "body", "density": 0.998}}
+    density_dict = {1: {"name_in_egs": "WATER_1.000", "structure": "body", "density": 1.000}}
     sr_organ_list = []
     if generate_sr:
         density_sequence = NUM_generator("HAS PROPERTIES",
