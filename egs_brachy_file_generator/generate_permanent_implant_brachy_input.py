@@ -487,7 +487,7 @@ def generate_transformation_file_for_sources(source: Sources, new_file_path: str
     for i in range(0, pos.shape[0]):
         vocab_file.write(":start transformation: \n")
         vocab_file.write(f"translation = {pos[i, 0]} {pos[i, 1]} {pos[i, 2]} \n")
-        vocab_file.write(f"rotation = 1.57 1.57 1.57\n")
+        vocab_file.write(f"rotation = 0 1.57 1.57\n")
         vocab_file.write(":stop transformation:\n\n")
 
     vocab_file.close()
