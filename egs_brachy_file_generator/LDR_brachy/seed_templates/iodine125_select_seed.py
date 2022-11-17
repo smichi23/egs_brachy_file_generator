@@ -71,7 +71,7 @@ EGS_BRACHY_SOURCE_DEF = Template("""
         library = egs_isotropic_source
         name = lib_source
         charge = 0
-        include file = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/SelectSeed_130.002/boundary.shape
+        include file = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/SelectSeed_130.002/SelectSeed_130.002.shape
         :start spectrum:
             type = tabulated spectrum
             spectrum file = ${path_to_egs_folder}/lib/spectra/I125_NCRP_line.spectrum
