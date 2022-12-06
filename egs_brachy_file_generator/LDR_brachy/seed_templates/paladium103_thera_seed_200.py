@@ -71,7 +71,7 @@ EGS_BRACHY_SOURCE_DEF = Template("""
         library = egs_isotropic_source
         name = lib_source
         charge = 0
-        include file = ${path_to_egs_folder}/lib/geometry/sources/Pd103_LDR/TheraSeed_200/boundary.shape
+        include file = ${path_to_egs_folder}/lib/geometry/sources/Pd103_LDR/TheraSeed_200/TheraSeed_200.shape
         :start spectrum:
             type = tabulated spectrum
             spectrum file = ${path_to_egs_folder}/lib/spectra/Pd103_NNDC_2.6_line.spectrum
