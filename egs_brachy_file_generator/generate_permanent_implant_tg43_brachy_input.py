@@ -18,13 +18,14 @@ def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particl
                                                     egs_brachy_folder=pah_to_egs_folder, accuracy=1,
                                                     run_mode="superposition")
     sources = plan.list_of_sources[0]
+    source_1_pos = sources.positions[0,:]
     source_def, source_geo, air_kerma_strength, sr_source_sequence = generate_egs_brachy_source_definition(sources,
                                                                                                            path_to_transform_file,
                                                                                                            pah_to_egs_folder,
                                                                                                            generate_sr,
                                                                                                            True)
     source_1_pos = sources.positions[0, :]
-    geo_def, offsets, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan,
+    geo_def, offsets, flipped, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan,
                                                                                  egs_phant_file_path,
                                                                                  source_geo, pah_to_egs_folder,
                                                                                  source_1_pos,
@@ -57,7 +58,7 @@ def generate_whole_egs_brachy_tg43_input_file(plan: LDRBrachyPlan, total_particl
     text_file.write(run_context + geo_def + source_def + scorer + physics + add)
     text_file.close()
 
-    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength}
+    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength, "flipped":flipped}
 
     return meta_data_dict, all_sr_sequence
 
@@ -88,7 +89,7 @@ def generate_egs_brachy_geo_string_and_phant(plan,
     else:
         geo_sr_sequence = None
 
-    offsets, wrapper_shape, wrapper_trans = generate_egs_phant_file_from_tg43_dosi(plan,
+    offsets, wrapper_shape, wrapper_trans, flipped = generate_egs_phant_file_from_tg43_dosi(plan,
                                                                                                 new_file_path,
                                                                                                 source_1_pos,
                                                                                                 density_dict,
@@ -100,7 +101,7 @@ def generate_egs_brachy_geo_string_and_phant(plan,
         wrapper_z=wrapper_shape[2], wrapper_trans_x=wrapper_trans[0], wrapper_trans_y=wrapper_trans[1],
         wrapper_trans_z=wrapper_trans[2], source_geo=source_geo)
 
-    return input_string, offsets, geo_sr_sequence
+    return input_string, offsets, flipped, geo_sr_sequence
 
 def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: str, source_1_pos,
                                            density_dict: dict,
@@ -140,4 +141,4 @@ def generate_egs_phant_file_from_tg43_dosi(plan: LDRBrachyPlan, new_file_path: s
                    (origin_y + (nb_y * spacing_y) / 2)/10,
                    (origin_z + flipped * (nb_z * spacing_z) / 2)/10]
 
-    return offset, wrapper_shape, wrapper_pos
+    return offset, wrapper_shape, wrapper_pos, flipped == -1
