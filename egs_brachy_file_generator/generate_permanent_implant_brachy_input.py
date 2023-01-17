@@ -321,7 +321,7 @@ Tuple[
 def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_attribution_dict,
                                              new_file_path: str, source_1_pos, list_of_structures: list,
                                              source_geo: str, egs_folder_path, crop=False, generate_sr=True):
-    density_dict = {1: {"name_in_egs": "WATER_0.998", "structure": "body", "density": 0.998}}
+    density_dict = {1: {"name_in_egs": "WATER_1.000", "structure": "body", "density": 1.000}}
     it = 2
     sr_organ_list = []
     for struct in list_of_structures:
@@ -366,7 +366,7 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
 
 def generate_egs_brachy_scorer(list_of_structures, material_attribution_dict,
                                path_to_egs_brachy_folder, generate_sr=True, defined_from="CT images"):
-    media = "WATER_0.998"
+    media = "WATER_1.000"
     for struct in list_of_structures:
         media = media + " " + material_attribution_dict[struct]
 
@@ -487,7 +487,7 @@ def generate_transformation_file_for_sources(source: Sources, new_file_path: str
     for i in range(0, pos.shape[0]):
         vocab_file.write(":start transformation: \n")
         vocab_file.write(f"translation = {pos[i, 0]} {pos[i, 1]} {pos[i, 2]} \n")
-        vocab_file.write(f"rotation = {orientation[i, 0]} {orientation[i, 1]} {orientation[i, 2]} \n")
+        # vocab_file.write(f"rotation = 0 1.57 1.57\n")
         vocab_file.write(":stop transformation:\n\n")
 
     vocab_file.close()

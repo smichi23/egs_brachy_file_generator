@@ -33,7 +33,7 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
         	library     = egs_box
         	box size    = ${wrapper_x} ${wrapper_y} ${wrapper_z}
         	:start media input:
-            		media = WATER_0.998
+            		media = WATER_1.000
         	:stop media input:
         	:start transformation: 
             		translation = ${wrapper_trans_x} ${wrapper_trans_y} ${wrapper_trans_z}
