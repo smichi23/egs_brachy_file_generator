@@ -11,6 +11,9 @@ from egs_brachy_file_generator.LDR_brachy import LDR_physics
 from egs_brachy_file_generator.LDR_brachy.seed_templates import iodine125_select_seed
 from egs_brachy_file_generator.LDR_brachy.seed_templates import iodine125_i_seed
 from egs_brachy_file_generator.LDR_brachy.seed_templates import paladium103_thera_seed_200
+from egs_brachy_file_generator.LDR_brachy.seed_templates import iodine125_brachyseed_ls_1
+from egs_brachy_file_generator.LDR_brachy.seed_templates import iodine125_advantage
+from egs_brachy_file_generator.LDR_brachy.seed_templates import iodine125_prostaseed_sl
 from egs_brachy_file_generator.geometries import from_egs_phant
 from egs_brachy_file_generator.materials.materials import EGS_BRACHY_DENSITIES
 from egs_brachy_file_generator.run_context import EGS_BRACHY_RUN_CONTEXT
@@ -49,12 +52,13 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                                                                                            pah_to_egs_folder,
                                                                                                            generate_sr)
     geo_def, offsets, flipped, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan.structures,
-                                                                                 material_attribution_dict,
-                                                                                 egs_phant_file_path,
-                                                                                 source_1_pos,
-                                                                                 list_of_desired_structures,
-                                                                                 source_geo, pah_to_egs_folder, crop,
-                                                                                 generate_sr)
+                                                                                          material_attribution_dict,
+                                                                                          egs_phant_file_path,
+                                                                                          source_1_pos,
+                                                                                          list_of_desired_structures,
+                                                                                          source_geo, pah_to_egs_folder,
+                                                                                          crop,
+                                                                                          generate_sr)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
     scorer, sr_scorer_sequence = generate_egs_brachy_scorer(list_of_desired_structures, material_attribution_dict,
                                                             pah_to_egs_folder, generate_sr)
@@ -82,8 +86,8 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
     text_file.write(run_context + geo_def + source_def + scorer + physics + add)
     text_file.close()
 
-
-    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength, "flipped": flipped}
+    meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength,
+                      "flipped": flipped}
 
     return meta_data_dict, all_sr_sequence
 
@@ -288,10 +292,10 @@ def _make_egs_phant(image_shape, new_file_path: str, density_dict: dict, x_bound
 
 
 def _generate_x_y_and_z_list_of_voxel_boundaries(structures: Structures, image_shape, source_1_pos, all_offsets) -> \
-Tuple[
-    Union[float, Any],
-    Union[float, Any],
-    Union[float, Any]]:
+        Tuple[
+            Union[float, Any],
+            Union[float, Any],
+            Union[float, Any]]:
     """
     This methods generates the upper and lower bounds of every voxels in x y and z axis.
     Reference point is the patient coordinates and values are in mm
@@ -357,7 +361,8 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
     else:
         geo_sr_sequence = None
 
-    offsets, flipped = generate_egs_phant_file_from_structures(structures, new_file_path, source_1_pos, density_dict, crop=crop)
+    offsets, flipped = generate_egs_phant_file_from_structures(structures, new_file_path, source_1_pos, density_dict,
+                                                               crop=crop)
 
     return from_egs_phant.EGS_BRACHY_GEO_FROM_PHANT.substitute(egs_phant_compress_path=new_file_path + ".gz",
                                                                path_to_egs_folder=egs_folder_path,
@@ -411,6 +416,51 @@ def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, p
                                                                                 transfomation_file_path=new_file_path)
         egs_source_model = "SelectSeed_130.002_wrapped"
         air_kerma_strength = iodine125_select_seed.AIR_KERMA_STRENGTH
+        air_kerma_strength_units = "Gy cm^2/history"
+
+    elif manufacturer == "Draximage" and isotope == "I-125":
+        source_def = iodine125_brachyseed_ls_1.EGS_BRACHY_SOURCE_DEF.substitute(path_to_egs_folder=path_to_egs_folder,
+                                                                                transfomation_file_path=new_file_path)
+        if tg43:
+            source_geo = iodine125_brachyseed_ls_1.EGS_BRACHY_SOURCE_GEO_TG43.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        else:
+            source_geo = iodine125_brachyseed_ls_1.EGS_BRACHY_SOURCE_GEO.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        egs_source_model = "BrachySeed_LS-1_wrapped"
+        air_kerma_strength = iodine125_brachyseed_ls_1.AIR_KERMA_STRENGTH
+        air_kerma_strength_units = "Gy cm^2/history"
+
+    elif manufacturer == "IsoAid" and isotope == "I-125":
+        source_def = iodine125_advantage.EGS_BRACHY_SOURCE_DEF.substitute(path_to_egs_folder=path_to_egs_folder,
+                                                                          transfomation_file_path=new_file_path)
+        if tg43:
+            source_geo = iodine125_advantage.EGS_BRACHY_SOURCE_GEO_TG43.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        else:
+            source_geo = iodine125_advantage.EGS_BRACHY_SOURCE_GEO.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        egs_source_model = "Advantage_IAI_125A_wrapped"
+        air_kerma_strength = iodine125_advantage.AIR_KERMA_STRENGTH
+        air_kerma_strength_units = "Gy cm^2/history"
+
+    elif manufacturer == "Mills Bio. Parm." and isotope == "I-125":
+        source_def = iodine125_prostaseed_sl.EGS_BRACHY_SOURCE_DEF.substitute(path_to_egs_folder=path_to_egs_folder,
+                                                                              transfomation_file_path=new_file_path)
+        if tg43:
+            source_geo = iodine125_prostaseed_sl.EGS_BRACHY_SOURCE_GEO_TG43.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        else:
+            source_geo = iodine125_prostaseed_sl.EGS_BRACHY_SOURCE_GEO.substitute(
+                path_to_egs_folder=path_to_egs_folder,
+                transfomation_file_path=new_file_path)
+        egs_source_model = "ProstaSeed_125SL_wrapped"
+        air_kerma_strength = iodine125_prostaseed_sl.AIR_KERMA_STRENGTH
         air_kerma_strength_units = "Gy cm^2/history"
 
     elif manufacturer == "Theragenics Corporation" and isotope == "I-125":
