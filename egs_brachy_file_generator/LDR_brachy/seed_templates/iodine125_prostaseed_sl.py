@@ -1,7 +1,7 @@
 from string import Template
 
 
-AIR_KERMA_STRENGTH = 5.02309e-12
+AIR_KERMA_STRENGTH = 4.35671e-12
 
 
 EGS_BRACHY_SOURCE_GEO = Template("""
