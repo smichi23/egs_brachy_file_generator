@@ -1,0 +1,86 @@
+from string import Template
+
+
+AIR_KERMA_STRENGTH = 5.74785e-12
+
+
+EGS_BRACHY_SOURCE_GEO = Template("""
+	:start geometry:
+		name         = lib_source
+		library      = egs_glib
+		include file = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/Prospera_Med3631/Prospera_Med3631_wrapped.geom
+	:stop geometry:
+
+	:start geometry:
+		name          = ultimate_geom
+		library       = egs_autoenvelope
+		base geometry = phantom
+		:start inscribed geometry:
+			inscribed geometry name = lib_source
+			:start transformations:
+				include file = ${transfomation_file_path}
+			:stop transformations:
+			:start region discovery:
+				action                           = discover
+				density of random points (cm^-3) = 1e8
+				include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/Prospera_Med3631/boundary.shape
+			:stop region discovery:
+		:stop inscribed geometry:
+	:stop geometry:
+""")
+
+EGS_BRACHY_SOURCE_GEO_TG43 = Template("""
+	:start geometry:
+		name         = lib_source
+		library      = egs_glib
+		include file = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/Prospera_Med3631/Prospera_Med3631_wrapped.geom
+	:stop geometry:
+
+	:start geometry:
+		name          = ultimate_geom
+		library       = egs_autoenvelope
+		type 	      = EGS_ASwitchedEnvelope
+		base geometry = wrapped_phantom
+		:start inscribed geometry:
+			inscribed geometry name = lib_source
+			:start transformations:
+				include file = ${transfomation_file_path}
+			:stop transformations:
+			:start region discovery:
+				action                           = discover
+				density of random points (cm^-3) = 1e8
+				include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/Prospera_Med3631/boundary.shape
+			:stop region discovery:
+		:stop inscribed geometry:
+	:stop geometry:
+""")
+
+EGS_BRACHY_SOURCE_DEF = Template("""
+#----------------------------------------------------------------------------------------------------
+:start volume correction:
+	:start source volume correction:
+		 correction type                  = correct
+		 density of random points (cm^-3) = 1e8
+		 include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/Prospera_Med3631/boundary.shape
+		 total coverage threshold %       = 99.9%
+	:stop source volume correction:
+:stop volume correction:
+#---------------------------------------------------------------------------------------------------------
+:start source definition:
+    :start source:
+        library = egs_isotropic_source
+        name = lib_source
+        charge = 0
+        include file = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/Prospera_Med3631/Prospera_Med3631.shape
+        :start spectrum:
+            type = tabulated spectrum
+            spectrum file = ${path_to_egs_folder}/lib/spectra/I125_NCRP_line.spectrum
+        :stop spectrum:
+    :stop source:
+    :start transformations:       
+	    include file = ${transfomation_file_path}
+    :stop transformations:
+    simulation source = lib_source
+:stop source definition:
+#---------------------------------------------------------------------------------------------------------
+""")
