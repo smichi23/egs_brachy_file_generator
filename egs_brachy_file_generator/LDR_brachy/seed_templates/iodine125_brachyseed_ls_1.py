@@ -22,7 +22,7 @@ EGS_BRACHY_SOURCE_GEO = Template("""
 			:stop transformations:
 			:start region discovery:
 				action                           = discover
-				density of random points (cm^-3) = 1e8
+				density of random points (cm^-3) = 1e9
 				include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/BrachySeed_LS-1/boundary.shape
 			:stop region discovery:
 		:stop inscribed geometry:
@@ -48,7 +48,7 @@ EGS_BRACHY_SOURCE_GEO_TG43 = Template("""
 			:stop transformations:
 			:start region discovery:
 				action                           = discover
-				density of random points (cm^-3) = 1e8
+				density of random points (cm^-3) = 1e9
 				include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/BrachySeed_LS-1/boundary.shape
 			:stop region discovery:
 		:stop inscribed geometry:
@@ -62,7 +62,7 @@ EGS_BRACHY_SOURCE_DEF = Template("""
 :start volume correction:
 	:start source volume correction:
 		 correction type                  = correct
-		 density of random points (cm^-3) = 1e8
+		 density of random points (cm^-3) = 1e9
 		 include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/BrachySeed_LS-1/boundary.shape
 		 total coverage threshold %       = 99.9%
 	:stop source volume correction:
