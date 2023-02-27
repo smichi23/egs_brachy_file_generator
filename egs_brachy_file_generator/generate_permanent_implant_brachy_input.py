@@ -43,16 +43,20 @@ def rotation_matrix_from_vectors(vec1, vec2):
 def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: int, list_of_desired_structures,
                                          material_attribution_dict,
                                          path_to_transform_file, path_to_save_input_file,
-                                         pah_to_egs_folder, egs_phant_file_path, batches=2, chunk=10, add="",
+                                         pah_to_egs_folder, egs_phant_file_path, run_mode="normal",
+                                         batches=2, chunk=10, add="",
                                          generate_sr=True, crop=False, code_version=""):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
-                                                    egs_brachy_folder=pah_to_egs_folder, accuracy=1, run_mode="normal")
+                                                    egs_brachy_folder=pah_to_egs_folder, accuracy=1, run_mode=run_mode)
     sources = plan.list_of_sources[0]
     source_1_pos = sources.positions[0, :]
+    tg43 = run_mode != "normal"
     source_def, source_geo, air_kerma_strength, sr_source_sequence = generate_egs_brachy_source_definition(sources,
                                                                                                            path_to_transform_file,
                                                                                                            pah_to_egs_folder,
-                                                                                                           generate_sr)
+                                                                                                           generate_sr,
+                                                                                                           tg43)
+
     geo_def, offsets, flipped, sr_geo_sequence = generate_egs_brachy_geo_string_and_phant(plan.structures,
                                                                                           material_attribution_dict,
                                                                                           egs_phant_file_path,
