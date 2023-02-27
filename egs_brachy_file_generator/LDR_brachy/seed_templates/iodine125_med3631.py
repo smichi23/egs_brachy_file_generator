@@ -53,6 +53,8 @@ EGS_BRACHY_SOURCE_GEO_TG43 = Template("""
 			:stop region discovery:
 		:stop inscribed geometry:
 	:stop geometry:
+	
+	source envelope geometry = ultimate_geom
 """)
 
 EGS_BRACHY_SOURCE_DEF = Template("""

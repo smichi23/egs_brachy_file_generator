@@ -50,6 +50,5 @@ ${source_geo}
 	source geometries   = lib_source
 	phantom geometries  = unwrapped_phantom
 	simulation geometry = ultimate_geom
-	source envelope geometry = ultimate_geom
 :stop geometry definition:
 """)
