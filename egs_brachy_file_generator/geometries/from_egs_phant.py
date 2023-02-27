@@ -22,7 +22,7 @@ ${source_geo}
 EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
 :start geometry definition:
 	:start geometry:
-		name          = phantom
+		name          = unwrapped_phantom
 		library       = egs_glib
 		type          = egsphant
 	 	egsphant file = ${egs_phant_compress_path}
@@ -40,15 +40,15 @@ EGS_BRACHY_GEO_FROM_PHANT_IN_WATER_CUBE = Template("""
         	:stop transformation:
 	:stop geometry:
     :start geometry:
-        name        = wrapped_phantom
+        name        = phantom
         library     = egs_gunion
-        geometries = phantom grid_wrapper
+        geometries = unwrapped_phantom grid_wrapper
     :stop geometry:
 
 ${source_geo}
 
 	source geometries   = lib_source
-	phantom geometries  = phantom
+	phantom geometries  = unwrapped_phantom
 	simulation geometry = ultimate_geom
 	source envelope geometry = ultimate_geom
 :stop geometry definition:
