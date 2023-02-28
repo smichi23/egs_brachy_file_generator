@@ -7,7 +7,6 @@ EGS_BRACHY_RUN_CONTEXT = Template("""
 	nbatch               = ${nb_batch}
 	nchunk               = ${nb_chunk}
 	calculation          = first
-	statistical accuracy sought = ${accuracy}
 	geometry error limit = 250
 	egsdat file format   = text
 :stop run control:
@@ -17,8 +16,8 @@ EGS_BRACHY_RUN_CONTEXT = Template("""
 :stop run mode:
 #----------------------------------------------------------------------------------------------------
 :start media definition:
-	AE                 = 2.010
-	UE                 = 2.011
+	AE                 = 2
+	UE                 = 2.012
 	AP                 = 0.001
 	UP                 = 1.500
 	material data file = ${egs_brachy_folder}/lib/media/material.dat
