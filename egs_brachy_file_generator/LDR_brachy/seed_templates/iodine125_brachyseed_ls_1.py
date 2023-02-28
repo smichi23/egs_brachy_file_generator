@@ -61,7 +61,7 @@ EGS_BRACHY_SOURCE_DEF = Template("""
 #----------------------------------------------------------------------------------------------------
 :start volume correction:
 	:start source volume correction:
-		 correction type                  = correct
+		 correction type                  = none
 		 density of random points (cm^-3) = 1e9
 		 include file                     = ${path_to_egs_folder}/lib/geometry/sources/I125_LDR/BrachySeed_LS-1/boundary.shape
 		 total coverage threshold %       = 99.9%
