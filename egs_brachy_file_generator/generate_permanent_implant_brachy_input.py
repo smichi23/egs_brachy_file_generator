@@ -82,7 +82,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                                                                           source_geo, pah_to_egs_folder,
                                                                                           crop,
                                                                                           generate_sr,
-                                                                                          ct_calibration_curve)
+                                                                                          ct_calibration_curve=ct_calibration_curve)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
     scorer, sr_scorer_sequence = generate_egs_brachy_scorer(list_of_desired_structures, material_attribution_dict,
                                                             pah_to_egs_folder, generate_sr)
