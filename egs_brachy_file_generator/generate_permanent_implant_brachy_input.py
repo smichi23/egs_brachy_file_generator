@@ -41,7 +41,12 @@ def rotation_matrix_from_vectors(vec1, vec2):
 
 
 def interpolate(x_fix, y_fix, x_var):
+    print(x_fix.shape)
+    print(y_fix.shape)
+    print(x_var.shape)
+    print(len(x_fix))
     x_repeat = np.tile(x_var[:, None], (len(x_fix),))
+    print(x_repeat)
     distances = np.abs(x_repeat - x_fix)
 
     x_indices = np.searchsorted(x_fix, x_var)
@@ -130,6 +135,7 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
         density: the density of the material
         name_in_egs: the name that will be written in the egs_phant file
 
+    :param ct_calibration_curve:
     :param sym:
     :param crop_margin:
     :param crop:
@@ -162,9 +168,6 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
         current_density = density_dict[i]["density"]
         if current_density == "CT_BASED":
             assert ct_calibration_curve is not None
-            print(ct_calibration_curve)
-            print(image.flatten())
-            print(image_shape)
             voxel_per_voxel_densities = np.reshape(
                 interpolate(ct_calibration_curve[0, :], ct_calibration_curve[1, :], image.flatten()), image.shape)
             density_dict[np.flip(mask_dict[current_struct])] = np.flip(voxel_per_voxel_densities)[
