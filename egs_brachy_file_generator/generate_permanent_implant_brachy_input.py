@@ -40,12 +40,29 @@ def rotation_matrix_from_vectors(vec1, vec2):
     return rotation_matrix
 
 
+def interpolate(x_fix, y_fix, x_var):
+    x_repeat = np.tile(x_var[:, None], (len(x_fix),))
+    distances = np.abs(x_repeat - x_fix)
+
+    x_indices = np.searchsorted(x_fix, x_var)
+
+    weights = np.zeros_like(distances)
+    idx = np.arange(len(x_indices))
+    weights[idx, x_indices] = distances[idx, x_indices - 1]
+    weights[idx, x_indices - 1] = distances[idx, x_indices]
+    weights /= np.sum(weights, axis=1)[:, None]
+
+    y_var = np.dot(weights, y_fix.T)
+    return y_var
+
+
 def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: int, list_of_desired_structures,
                                          material_attribution_dict,
                                          path_to_transform_file, path_to_save_input_file,
                                          pah_to_egs_folder, egs_phant_file_path, run_mode="normal",
                                          batches=2, chunk=10, add="",
-                                         generate_sr=True, crop=False, code_version=""):
+                                         generate_sr=True, crop=False,
+                                         ct_calibration_curve=None, code_version=""):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
                                                     egs_brachy_folder=pah_to_egs_folder, accuracy=1, run_mode=run_mode)
     sources = plan.list_of_sources[0]
@@ -64,7 +81,8 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                                                                           list_of_desired_structures,
                                                                                           source_geo, pah_to_egs_folder,
                                                                                           crop,
-                                                                                          generate_sr)
+                                                                                          generate_sr,
+                                                                                          ct_calibration_curve)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
     scorer, sr_scorer_sequence = generate_egs_brachy_scorer(list_of_desired_structures, material_attribution_dict,
                                                             pah_to_egs_folder, generate_sr)
@@ -99,7 +117,8 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
 
 
 def generate_egs_phant_file_from_structures(structures: Structures, new_file_path: str, source_1_pos,
-                                            density_dict: dict, crop=False, crop_margin=20, sym=False):
+                                            density_dict: dict, crop=False, crop_margin=20, sym=False,
+                                            ct_calibration_curve=None):
     """
     This method will produce a egs_phant file from all the contour specified in the density_dict.
 
@@ -125,14 +144,14 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
         for i in range(2, number_of_structures + 1):
             list_of_mask_names.append(density_dict[i]["structure"])
 
-        mask_dict, offsetz, offsety, offsetx = crop_phantom_to_structures(structures, list_of_mask_names,
-                                                                          crop_margin, sym)
+        mask_dict, offsetz, offsety, offsetx, image = crop_phantom_to_structures(structures, list_of_mask_names,
+                                                                                 crop_margin, sym)
         image_shape = mask_dict[list_of_mask_names[0]].shape
         print("cropped:", image_shape)
 
     else:
         image_shape = structures.image_shape
-        _, mask_dict = structures.get_3d_image_with_all_masks()
+        image, mask_dict = structures.get_3d_image_with_all_masks()
         offsetz, offsety, offsetx = 0, 0, 0
 
     density_tensor = np.ones((image_shape[0], image_shape[1], image_shape[2])) * 0.998
@@ -141,8 +160,15 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
         current_struct = density_dict[i]["structure"]
         current_index = i
         current_density = density_dict[i]["density"]
-        density_tensor = np.ma.array(density_tensor, mask=np.flip(mask_dict[current_struct], axis=0)).filled(
-            current_density)
+        if current_density == "CT_BASED":
+            assert ct_calibration_curve is not None
+            voxel_per_voxel_densities = np.reshape(
+                interpolate(ct_calibration_curve[0, :], ct_calibration_curve[1, :], image.flatten()), image.shape)
+            density_dict[np.flip(mask_dict[current_struct])] = np.flip(voxel_per_voxel_densities)[
+                np.flip(mask_dict[current_struct])]
+        else:
+            density_tensor = np.ma.array(density_tensor, mask=np.flip(mask_dict[current_struct], axis=0)).filled(
+                current_density)
         struct_tensor = np.ma.array(struct_tensor, mask=np.flip(mask_dict[current_struct], axis=0)).filled(
             current_index)
 
@@ -159,7 +185,7 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
 
 
 def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=30, sym=False):
-    _, mask_dict = structures.get_3d_image_with_all_masks()
+    image, mask_dict = structures.get_3d_image_with_all_masks()
 
     image_shape = structures.image_shape
     spacing_z = structures.z_y_x_spacing[0]
@@ -211,8 +237,9 @@ def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_
     cropped_masks = {}
     for mask_name in list_of_mask_names:
         cropped_masks[mask_name] = mask_dict[mask_name][i_min: i_max + 1, j_min: j_max + 1, k_min: k_max + 1]
+    cropped_image = image[i_min: i_max + 1, j_min: j_max + 1, k_min: k_max + 1]
 
-    return cropped_masks, offset_z, offset_y, offset_x
+    return cropped_masks, offset_z, offset_y, offset_x, cropped_image
 
 
 def _make_egs_phant(image_shape, new_file_path: str, density_dict: dict, x_bounds: list, y_bounds: list,
@@ -330,7 +357,8 @@ def _generate_x_y_and_z_list_of_voxel_boundaries(structures: Structures, image_s
 
 def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_attribution_dict,
                                              new_file_path: str, source_1_pos, list_of_structures: list,
-                                             source_geo: str, egs_folder_path, crop=False, generate_sr=True):
+                                             source_geo: str, egs_folder_path, crop=False, generate_sr=True,
+                                             ct_calibration_curve=None):
     density_dict = {1: {"name_in_egs": "WATER_1.000", "structure": "body", "density": 1.000}}
     it = 2
     sr_organ_list = []
@@ -348,7 +376,14 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
             material_name_sequence = TEXT_generator("HAS PROPERTIES",
                                                     material_attribution_dict[struct],
                                                     CodeSequence_generator("21", "CUSTOM", "Simulation material"))
-            organ_used_sequence = CONTAINER_generator("CONTAINS", [density_sequence, material_name_sequence],
+            binary_mask_volume = NUM_generator("HAS PROPERTIES",
+                                               CodeSequence_generator("109", "CUSTOM", "Binary Mask Volume"),
+                                               CodeSequence_generator("mm^3", "CUSTOM",
+                                                                      "mm^3"),
+                                               structures.get_specific_mask(roi_name=struct,
+                                                                            observation_label=struct).binary_volume)
+            organ_used_sequence = CONTAINER_generator("CONTAINS",
+                                                      [density_sequence, material_name_sequence, binary_mask_volume],
                                                       CodeSequence_generator("22", "CUSTOM", struct), "SEPERATE")
             sr_organ_list.append(organ_used_sequence)
 
@@ -368,7 +403,7 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
         geo_sr_sequence = None
 
     offsets, flipped = generate_egs_phant_file_from_structures(structures, new_file_path, source_1_pos, density_dict,
-                                                               crop=crop)
+                                                               crop=crop, ct_calibration_curve=ct_calibration_curve)
 
     return from_egs_phant.EGS_BRACHY_GEO_FROM_PHANT.substitute(egs_phant_compress_path=new_file_path + ".gz",
                                                                path_to_egs_folder=egs_folder_path,
@@ -471,7 +506,7 @@ def generate_egs_brachy_source_definition(source: Sources, new_file_path: str, p
 
     elif manufacturer == "NASI" and isotope == "I-125":
         source_def = iodine125_med3631.EGS_BRACHY_SOURCE_DEF.substitute(path_to_egs_folder=path_to_egs_folder,
-                                                                              transfomation_file_path=new_file_path)
+                                                                        transfomation_file_path=new_file_path)
         if tg43:
             source_geo = iodine125_med3631.EGS_BRACHY_SOURCE_GEO_TG43.substitute(
                 path_to_egs_folder=path_to_egs_folder,
@@ -568,12 +603,10 @@ def generate_transformation_file_for_sources(source: Sources, new_file_path: str
     :return:
     """
     pos = source.positions / 10
-    orientation = source.orientations
     vocab_file = open(new_file_path, "w")
     for i in range(0, pos.shape[0]):
         vocab_file.write(":start transformation: \n")
         vocab_file.write(f"translation = {pos[i, 0]} {pos[i, 1]} {pos[i, 2]} \n")
-        # vocab_file.write(f"rotation = 0 1.57 1.57\n")
         vocab_file.write(":stop transformation:\n\n")
 
     vocab_file.close()
