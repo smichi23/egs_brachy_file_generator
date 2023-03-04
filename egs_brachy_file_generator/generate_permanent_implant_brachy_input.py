@@ -162,6 +162,9 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
         current_density = density_dict[i]["density"]
         if current_density == "CT_BASED":
             assert ct_calibration_curve is not None
+            print(ct_calibration_curve)
+            print(image.flatten())
+            print(image_shape)
             voxel_per_voxel_densities = np.reshape(
                 interpolate(ct_calibration_curve[0, :], ct_calibration_curve[1, :], image.flatten()), image.shape)
             density_dict[np.flip(mask_dict[current_struct])] = np.flip(voxel_per_voxel_densities)[
