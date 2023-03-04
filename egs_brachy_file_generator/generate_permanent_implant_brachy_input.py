@@ -165,8 +165,6 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
             assert ct_calibration_curve is not None
             voxel_per_voxel_densities = np.reshape(
                 interpolate(ct_calibration_curve[:, 0], ct_calibration_curve[:, 1], image.flatten()), image.shape)
-            print(np.flip(voxel_per_voxel_densities)[
-                np.flip(mask_dict[current_struct]).astype(np.bool8)].mean())
             density_tensor[np.flip(mask_dict[current_struct]).astype(np.bool8)] = np.flip(voxel_per_voxel_densities)[
                 np.flip(mask_dict[current_struct]).astype(np.bool8)]
         else:
@@ -371,11 +369,17 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
                             "density": EGS_BRACHY_DENSITIES[material_attribution_dict[struct]]}
         it += 1
         if generate_sr:
-            density_sequence = NUM_generator("HAS PROPERTIES",
-                                             CodeSequence_generator("20", "CUSTOM", "Density"),
-                                             CodeSequence_generator("g/cm^3", "CUSTOM",
-                                                                    "g/cm^3"),
-                                             EGS_BRACHY_DENSITIES[material_attribution_dict[struct]])
+            if EGS_BRACHY_DENSITIES[material_attribution_dict[struct]] == "CT_BASED":
+                density_sequence = TEXT_generator("HAS PROPERTIES",
+                                                  "CT_BASED",
+                                                  CodeSequence_generator("21", "CUSTOM", "Density"))
+
+            else:
+                density_sequence = NUM_generator("HAS PROPERTIES",
+                                                 CodeSequence_generator("20", "CUSTOM", "Density"),
+                                                 CodeSequence_generator("g/cm^3", "CUSTOM",
+                                                                        "g/cm^3"),
+                                                 EGS_BRACHY_DENSITIES[material_attribution_dict[struct]])
             material_name_sequence = TEXT_generator("HAS PROPERTIES",
                                                     material_attribution_dict[struct],
                                                     CodeSequence_generator("21", "CUSTOM", "Simulation material"))
