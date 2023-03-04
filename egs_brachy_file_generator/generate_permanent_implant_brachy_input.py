@@ -165,10 +165,10 @@ def generate_egs_phant_file_from_structures(structures: Structures, new_file_pat
             assert ct_calibration_curve is not None
             voxel_per_voxel_densities = np.reshape(
                 interpolate(ct_calibration_curve[:, 0], ct_calibration_curve[:, 1], image.flatten()), image.shape)
-            print(voxel_per_voxel_densities)
-            print(mask_dict[current_struct].dtype)
-            density_tensor[np.flip(mask_dict[current_struct])] = np.flip(voxel_per_voxel_densities)[
-                np.flip(mask_dict[current_struct])]
+            print(p.flip(voxel_per_voxel_densities)[
+                np.flip(mask_dict[current_struct]).astype(np.bool8)].mean())
+            density_tensor[np.flip(mask_dict[current_struct]).astype(np.bool8)] = np.flip(voxel_per_voxel_densities)[
+                np.flip(mask_dict[current_struct]).astype(np.bool8)]
         else:
             density_tensor = np.ma.array(density_tensor, mask=np.flip(mask_dict[current_struct], axis=0)).filled(
                 current_density)
