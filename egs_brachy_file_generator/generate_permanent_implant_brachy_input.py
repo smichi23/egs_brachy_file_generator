@@ -383,7 +383,6 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
             material_name_sequence = TEXT_generator("HAS PROPERTIES",
                                                     material_attribution_dict[struct],
                                                     CodeSequence_generator("21", "CUSTOM", "Simulation material"))
-            print(structures.get_specific_mask(roi_name=struct,observation_label=struct).binary_volume)
             binary_mask_volume = NUM_generator("HAS PROPERTIES",
                                                CodeSequence_generator("109", "CUSTOM", "Binary Mask Volume"),
                                                CodeSequence_generator("mm^3", "CUSTOM",
@@ -394,12 +393,11 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
                                                       [density_sequence, material_name_sequence, binary_mask_volume],
                                                       CodeSequence_generator("22", "CUSTOM", struct), "SEPERATE")
             sr_organ_list.append(organ_used_sequence)
-    print(len(sr_organ_list))
     if generate_sr:
-        contours_sequence = CODE_generator("HAS CONCEPT MOD",
-                                           CodeSequence_generator("23", "CUSTOM", "Structure identification method"),
-                                           CodeSequence_generator("24", "CUSTOM", "Contours"),
-                                           sr_organ_list)
+        contours_sequence = CONTAINER_generator("CONTAINS",
+                                                sr_organ_list,
+                                                CodeSequence_generator("24", "CUSTOM", "Contours"),
+                                                "SEPERATE")
         material_attribution_sequence = CODE_generator("HAS CONCEPT MOD", CodeSequence_generator("25", "CUSTOM",
                                                                                                  "Material attribution method"),
                                                        CodeSequence_generator("26", "CUSTOM", "TG186"),
