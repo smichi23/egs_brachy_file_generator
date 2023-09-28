@@ -8,10 +8,11 @@ setup(
     description="Input file templates for egs_brachy",
     url="https://gitlab.chudequebec.ca/sam23/egs_brachy_file_generator.git",
     classifiers=[
-        "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: MIT License",
+        "Programming Language :: Python :: 3.8",
+        "License :: OSI Approved :: GNU Affero General Public License v3.0",
         "Operating System :: OS Independent",
     ],
+    license_files=('LICENSE.txt',),
     packages=find_packages(),
     python_requires=">=3.8"
 )
