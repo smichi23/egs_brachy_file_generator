@@ -13,6 +13,8 @@ setup(
         "Operating System :: OS Independent",
     ],
     license_files=('LICENSE.txt',),
+    install_requires=['dicom_rt_context_extractor @ git+https://gitlab.chudequebec.ca/sam23/dicom_rt_context_extractor.git',
+                      'dicom_sr_builder @ git+https://gitlab.chudequebec.ca/sam23/dicom-sr-builder.git'],
     packages=find_packages(),
     python_requires=">=3.8"
 )
