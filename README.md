@@ -14,8 +14,7 @@ A similar library has been developed for the TOPAS Monte Carlo code (see https:/
 
 ## License
 
-The egs_brachy_file_generator code (all pieces of code associated with the egs_brachy code system)
-is copyrighted Samuel Ouellet. egs_brachy_file_generator is distributed as free software according to the terms
+The egs_brachy_file_generator code is copyrighted Samuel Ouellet. egs_brachy_file_generator is distributed as free software according to the terms
 of the GNU Affero General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option), any later
 version (http://www.gnu.org/licenses/).

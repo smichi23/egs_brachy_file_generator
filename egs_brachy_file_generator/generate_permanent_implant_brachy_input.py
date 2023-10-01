@@ -76,7 +76,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                          path_to_transform_file, path_to_save_input_file,
                                          pah_to_egs_folder, egs_phant_file_path, run_mode="normal",
                                          batches=2, chunk=10, add="",
-                                         generate_sr=True, crop=False,
+                                         generate_sr=True, crop=False, crop_margin=20,
                                          ct_calibration_curve=None, code_version=""):
     run_context = EGS_BRACHY_RUN_CONTEXT.substitute(nb_photon=total_particles, nb_batch=batches, nb_chunk=chunk,
                                                     egs_brachy_folder=pah_to_egs_folder, accuracy=1, run_mode=run_mode)
@@ -96,6 +96,7 @@ def generate_whole_egs_brachy_input_file(plan: LDRBrachyPlan, total_particles: i
                                                                                           list_of_desired_structures,
                                                                                           source_geo, pah_to_egs_folder,
                                                                                           crop,
+                                                                                          crop_margin,
                                                                                           generate_sr,
                                                                                           ct_calibration_curve=ct_calibration_curve)
     physics = LDR_physics.EGS_BRACHY_LDR_PHYSICS.substitute(path_to_egs_folder=pah_to_egs_folder)
@@ -373,7 +374,7 @@ def _generate_x_y_and_z_list_of_voxel_boundaries(structures: Structures, image_s
 
 def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_attribution_dict,
                                              new_file_path: str, source_1_pos, list_of_structures: list,
-                                             source_geo: str, egs_folder_path, crop=False, generate_sr=True,
+                                             source_geo: str, egs_folder_path, crop=False, crop_margin=20, generate_sr=True,
                                              ct_calibration_curve=None):
     density_dict = {1: {"name_in_egs": "WATER_1.000", "structure": "body", "density": 1.000}}
     it = 2
@@ -424,7 +425,8 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
         geo_sr_sequence = None
 
     offsets, flipped = generate_egs_phant_file_from_structures(structures, new_file_path, source_1_pos, density_dict,
-                                                               crop=crop, ct_calibration_curve=ct_calibration_curve)
+                                                               crop=crop, crop_margin=crop_margin,
+                                                               ct_calibration_curve=ct_calibration_curve)
 
     return from_egs_phant.EGS_BRACHY_GEO_FROM_PHANT.substitute(egs_phant_compress_path=new_file_path + ".gz",
                                                                path_to_egs_folder=egs_folder_path,
