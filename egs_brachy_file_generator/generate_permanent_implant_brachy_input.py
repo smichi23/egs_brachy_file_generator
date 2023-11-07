@@ -36,7 +36,7 @@ from egs_brachy_file_generator.materials.materials import EGS_BRACHY_DENSITIES
 from egs_brachy_file_generator.run_context import EGS_BRACHY_RUN_CONTEXT
 from egs_brachy_file_generator.scoring.with_egs_phant import SCORER_WITH_EGS_PHANT
 
-
+default_body_material = {"name_in_egs": "WATER_1.000", "structure": "body", "density": 1.000}
 def rotation_matrix_from_vectors(vec1, vec2):
     """ Find the rotation matrix that aligns vec1 to vec2
     :param vec1: A 3d "source" vector
@@ -376,7 +376,7 @@ def generate_egs_brachy_geo_string_and_phant(structures: Structures, material_at
                                              new_file_path: str, source_1_pos, list_of_structures: list,
                                              source_geo: str, egs_folder_path, crop=False, crop_margin=20, generate_sr=True,
                                              ct_calibration_curve=None):
-    density_dict = {1: {"name_in_egs": "WATER_1.000", "structure": "body", "density": 1.000}}
+    density_dict = {1: default_body_material}
     it = 2
     sr_organ_list = []
     for struct in list_of_structures:
