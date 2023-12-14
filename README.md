@@ -89,7 +89,7 @@ For more information about egs_brachy_file_generator please contact:
 
 Citations of egs_brachy_file_generator use the following reference:
 
-Citation to come...
+Ouellet, S. et al. A Monte Carlo dose recalculation pipeline for durable datasets: an I-125 LDR prostate brachytherapy use case.   Physics in Medicine & Biology 68, 235001 (2023).
 
 ## Reporting Bugs
 
